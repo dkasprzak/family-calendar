@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T14:04:07Z",
+  "title": "Design System: Family Calendar",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#cecece",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f2933",
+        "tonalRamp": [
+          "#080c10",
+          "#20272f",
+          "#3c4651",
+          "#596570",
+          "#7c8894",
+          "#a3acb6",
+          "#c9ced4",
+          "#eceff1"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#55616d",
+        "tonalRamp": [
+          "#070c10",
+          "#20272f",
+          "#3b4652",
+          "#596571",
+          "#7b8895",
+          "#a2acb6",
+          "#c8ced5",
+          "#eceff2"
+        ]
+      },
+      "past": {
+        "role": "neutral",
+        "displayName": "Past Grey",
+        "canonical": "#65707b",
+        "tonalRamp": [
+          "#080c10",
+          "#20272e",
+          "#3c4650",
+          "#5a656f",
+          "#7c8893",
+          "#a3acb5",
+          "#c9ced4",
+          "#eceff1"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "canonical": "#84909c",
+        "tonalRamp": [
+          "#080c10",
+          "#20272f",
+          "#3c4651",
+          "#596570",
+          "#7c8894",
+          "#a3acb5",
+          "#c9ced4",
+          "#eceff1"
+        ]
+      },
+      "cancelled-dot": {
+        "role": "neutral",
+        "displayName": "Cancelled Dot",
+        "canonical": "#939da7",
+        "tonalRamp": [
+          "#080c0f",
+          "#21272d",
+          "#3d464f",
+          "#5b646e",
+          "#7e8791",
+          "#a4acb3",
+          "#caced3",
+          "#eceff1"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "canonical": "#eef1f5",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252729",
+          "#434548",
+          "#616367",
+          "#84868a",
+          "#a9abae",
+          "#cccecf",
+          "#eeeeef"
+        ]
+      },
+      "fill-hover": {
+        "role": "neutral",
+        "displayName": "Fill Hover",
+        "canonical": "#e4e9ef",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#24272a",
+          "#41454a",
+          "#5f6469",
+          "#82878c",
+          "#a8abaf",
+          "#ccced0",
+          "#edeef0"
+        ]
+      },
+      "blue": {
+        "role": "primary",
+        "displayName": "App Blue",
+        "canonical": "#2563eb",
+        "tonalRamp": [
+          "#000037",
+          "#00196a",
+          "#0033ac",
+          "#1754db",
+          "#427dfb",
+          "#7ea9fe",
+          "#b5cefe",
+          "#e6efff"
+        ]
+      },
+      "blue-deep": {
+        "role": "primary",
+        "displayName": "Deep Blue",
+        "canonical": "#1d4fd0",
+        "tonalRamp": [
+          "#000035",
+          "#001570",
+          "#042fb0",
+          "#2255d6",
+          "#467dfb",
+          "#80a9fe",
+          "#b6cefe",
+          "#e7efff"
+        ]
+      },
+      "blue-tint": {
+        "role": "primary",
+        "displayName": "Blue Tint",
+        "canonical": "#e1eafe",
+        "tonalRamp": [
+          "#080b11",
+          "#222631",
+          "#3e4555",
+          "#5c6374",
+          "#7e8698",
+          "#a4abb9",
+          "#caced7",
+          "#edeef2"
+        ]
+      },
+      "blue-selection": {
+        "role": "primary",
+        "displayName": "Text Selection Blue",
+        "canonical": "#c9dafd",
+        "tonalRamp": [
+          "#060b16",
+          "#1d263a",
+          "#374561",
+          "#556381",
+          "#7786a6",
+          "#9fabc4",
+          "#c6cede",
+          "#ebeef6"
+        ]
+      },
+      "red": {
+        "role": "status",
+        "displayName": "Alert Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#200000",
+          "#4f0101",
+          "#860304",
+          "#b3251e",
+          "#dd5043",
+          "#f3887a",
+          "#febab0",
+          "#ffe9e5"
+        ]
+      },
+      "member-raspberry": {
+        "role": "secondary",
+        "displayName": "Raspberry",
+        "canonical": "#b8245a",
+        "tonalRamp": [
+          "#1f0007",
+          "#4d001f",
+          "#820039",
+          "#b11b54",
+          "#db4977",
+          "#f3839f",
+          "#feb7c6",
+          "#ffe8ec"
+        ]
+      },
+      "member-teal": {
+        "role": "secondary",
+        "displayName": "Teal",
+        "canonical": "#00798c",
+        "tonalRamp": [
+          "#000e13",
+          "#002c35",
+          "#044e5b",
+          "#096f81",
+          "#3294a8",
+          "#75b7c5",
+          "#b0d5de",
+          "#e1f2f6"
+        ]
+      },
+      "member-rust": {
+        "role": "secondary",
+        "displayName": "Rust",
+        "canonical": "#984a00",
+        "tonalRamp": [
+          "#190500",
+          "#3f1b00",
+          "#6c3300",
+          "#994b01",
+          "#c06e34",
+          "#da9a72",
+          "#ecc4ac",
+          "#fdeadf"
+        ]
+      },
+      "member-green": {
+        "role": "secondary",
+        "displayName": "Green",
+        "canonical": "#1c7c42",
+        "tonalRamp": [
+          "#001003",
+          "#013014",
+          "#025427",
+          "#13773d",
+          "#429b5f",
+          "#7dbc8d",
+          "#b3d9bc",
+          "#e3f4e6"
+        ]
+      },
+      "member-violet": {
+        "role": "secondary",
+        "displayName": "Violet",
+        "canonical": "#6b3fa0",
+        "tonalRamp": [
+          "#120125",
+          "#321053",
+          "#552787",
+          "#7448aa",
+          "#976dd2",
+          "#b899e7",
+          "#d5c4f4",
+          "#f2eaff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "answer": {
+        "displayName": "Answer",
+        "purpose": "Date and time that open each search result."
+      },
+      "form-title": {
+        "displayName": "Form title",
+        "purpose": "Heading of the add-event form."
+      },
+      "month": {
+        "displayName": "Month",
+        "purpose": "Month and year above the grid; day numerals in \"Potem\"."
+      },
+      "chosen-date": {
+        "displayName": "Chosen date",
+        "purpose": "The picked date in the form."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Event titles and section headings."
+      },
+      "day-number": {
+        "displayName": "Day number",
+        "purpose": "Grid numerals, search input, \"Dodaj\"."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Place, note, field labels, help text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Time, people and text actions."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Weekday names, month abbreviations."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-action",
+        "value": "0 4px 12px rgb(31 41 51 / .24)",
+        "purpose": "\"Dodaj\" only."
+      },
+      {
+        "name": "search-focus",
+        "value": "inset 0 0 0 2px #2563eb",
+        "purpose": "Focus ring inside the search pill; not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "month-change",
+        "value": "220ms cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "New month slides 2rem from its side, opacity from 0.3. Off with reduced motion."
+      },
+      {
+        "name": "day-state",
+        "value": "150ms",
+        "purpose": "Day circle background and text color. Off with reduced motion."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Add Button",
+      "kind": "button",
+      "refersTo": "button-add",
+      "description": "The one floating action: opens the add-event form.",
+      "html": "<button class=\"ds-add\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"flex:none;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M12 5v14M5 12h14\"/></svg>Dodaj</button>",
+      "css": ".ds-add{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:1.75rem;background:#2563eb;color:#fff;cursor:pointer;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;font-weight:500;gap:.5rem;min-height:min(3.5rem,60px);padding:0 1.375rem 0 1.125rem;font-size:min(1.0625rem,20px);box-shadow:0 4px 12px rgb(31 41 51 / .24)}.ds-add:active{background:#1d4fd0}.ds-add:focus-visible{outline:2px solid #1f2933;outline-offset:2px}"
+    },
+    {
+      "name": "Save Button",
+      "kind": "button",
+      "refersTo": "button-save",
+      "description": "Confirms the form; top right of the form bar.",
+      "html": "<button class=\"ds-save\">Zapisz</button>",
+      "css": ".ds-save{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:1.75rem;background:#2563eb;color:#fff;cursor:pointer;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;font-weight:500;min-height:max(3rem,48px);padding:0 1.5rem}.ds-save:active{background:#1d4fd0}.ds-save:focus-visible{outline:2px solid #1f2933;outline-offset:2px}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Secondary actions: \"Dziś\", \"Anuluj\", \"Cały dzień\".",
+      "html": "<button class=\"ds-text\">Dziś</button>",
+      "css": ".ds-text{min-height:max(3rem,48px);padding:0 .75rem;border:0;border-radius:1.5rem;background:none;color:#1d4fd0;cursor:pointer;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;font-weight:500}@media(hover:hover){.ds-text:hover{background:#eef1f5}}.ds-text:focus-visible{outline:2px solid #2563eb;outline-offset:2px}"
+    },
+    {
+      "name": "Search",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Search pill, always at the top of the main screen.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"flex:none;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.3 15.3 20 20\"/></svg><input type=\"search\" aria-label=\"Szukaj wydarzeń\" placeholder=\"Szukaj, np. lekarz\"></label>",
+      "css": ".ds-search{box-sizing:border-box;display:flex;align-items:center;gap:.75rem;height:max(3rem,48px);padding:0 1rem;border-radius:1.75rem;background:#eef1f5;color:#55616d;cursor:text;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;}.ds-search:focus-within{background:#fff;box-shadow:inset 0 0 0 2px #2563eb}.ds-search input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;color:#1f2933;caret-color:#2563eb;font:inherit;font-size:1.0625rem;appearance:none}.ds-search input::placeholder{color:#55616d;opacity:1}"
+    },
+    {
+      "name": "Month Grid",
+      "kind": "custom",
+      "refersTo": "day",
+      "description": "Month header and one week, with past, today, selected and default days and Member dots.",
+      "html": "<div class=\"ds-month\"><div class=\"ds-head\"><strong>Grudzień 2026</strong><button aria-label=\"Poprzedni miesiąc: listopad\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"flex:none;width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M14.5 6 8.5 12l6 6\"/></svg>lis</button><button aria-label=\"Następny miesiąc: styczeń\">sty<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"flex:none;width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"m9.5 6 6 6-6 6\"/></svg></button></div><div class=\"ds-grid ds-names\" aria-hidden=\"true\"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>so</span><span>nd</span></div><div class=\"ds-grid\"><button class=\"ds-day ds-past\" aria-pressed=\"false\" aria-label=\"poniedziałek, 14 grudnia\"><b>14</b><span class=\"ds-dots\"></span></button><button class=\"ds-day ds-past\" aria-pressed=\"false\" aria-label=\"wtorek, 15 grudnia\"><b>15</b><span class=\"ds-dots\"><i style=\"background:#1c7c42\"></i></span></button><button class=\"ds-day ds-past\" aria-pressed=\"false\" aria-label=\"środa, 16 grudnia\"><b>16</b><span class=\"ds-dots\"></span></button><button class=\"ds-day ds-past\" aria-pressed=\"false\" aria-label=\"czwartek, 17 grudnia\"><b>17</b><span class=\"ds-dots\"></span></button><button class=\"ds-day ds-today\" aria-pressed=\"false\" aria-label=\"piątek, 18 grudnia, dziś\"><b>18</b><span class=\"ds-dots\"><i style=\"background:#b8245a\"></i></span></button><button class=\"ds-day \" aria-pressed=\"true\" aria-label=\"sobota, 19 grudnia\"><b>19</b><span class=\"ds-dots\"><i style=\"background:#b8245a\"></i><i style=\"background:#00798c\"></i><i style=\"background:#984a00\"></i><i style=\"background:#1c7c42\"></i><i style=\"background:#6b3fa0\"></i></span></button><button class=\"ds-day \" aria-pressed=\"false\" aria-label=\"niedziela, 20 grudnia\"><b>20</b><span class=\"ds-dots\"></span></button></div></div>",
+      "css": ".ds-month{max-width:430px;padding:0 .625rem;background:#fff;color:#1f2933;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;}.ds-month button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ds-month button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.ds-head{display:flex;align-items:center;gap:6px;padding-left:.5rem}.ds-head strong{flex:1;font-size:min(1.375rem,6.6vw);line-height:1.25;font-weight:500;white-space:nowrap}.ds-month .ds-head button{display:inline-flex;align-items:center;justify-content:center;gap:.125rem;min-width:48px;min-height:max(3rem,48px);padding:0;border-radius:1.5rem;color:#55616d;font-size:min(1rem,4.8vw);font-weight:500}.ds-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.ds-names{padding:.25rem 0;color:#55616d;font-size:.875rem}.ds-month .ds-day{display:flex;flex-direction:column;align-items:center;gap:.1875rem;min-height:max(min(3.25rem,60px),48px);padding:.125rem 0 0;border-radius:.75rem}.ds-day b{display:grid;place-items:center;width:min(2.25rem,44px);height:min(2.25rem,44px);border-radius:50%;font-size:1.0625rem;font-weight:400;font-variant-numeric:tabular-nums;transition:background-color .15s,color .15s}.ds-month .ds-past{color:#65707b}.ds-today b{background:#e1eafe;color:#1d4fd0;font-weight:600}@media(hover:hover){.ds-day:hover b,.ds-month .ds-head button:hover{background:#eef1f5}}.ds-day[aria-pressed=\"true\"] b{background:#2563eb;color:#fff;font-weight:600}.ds-dots{display:flex;gap:2px;height:min(max(.375rem,6px),7px)}.ds-dots i{width:min(max(.375rem,6px),7px);height:100%;border-radius:50%}@media(prefers-reduced-motion:reduce){.ds-day b{transition:none}}"
+    },
+    {
+      "name": "Search Result",
+      "kind": "card",
+      "refersTo": "event-block",
+      "description": "Tappable event block that answers \"when\" first.",
+      "html": "<button class=\"ds-event ds-result\"><strong>12 stycznia, 10:20</strong><span class=\"ds-soft\">Wtorek, za 25 dni</span><b class=\"ds-title\">Kardiolog</b><span class=\"ds-meta\"><i class=\"ds-dot\" style=\"background:#6b3fa0\"></i>Krysia</span><span class=\"ds-soft\">ul. Lipowa 3, gabinet 7</span></button>",
+      "css": ".ds-event{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:.125rem;width:100%;padding:.75rem 1rem;border:0;border-radius:.75rem;background:#eef1f5;color:#1f2933;text-align:left;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;}.ds-title{font-size:1.125rem;line-height:1.3;font-weight:500}.ds-meta{font-weight:500;font-variant-numeric:tabular-nums}.ds-soft{color:#55616d}.ds-dot{display:inline-block;width:.625rem;height:.625rem;margin-right:.3125rem;border-radius:50%}.ds-result{cursor:pointer}.ds-result strong{font-size:1.625rem;line-height:1.2;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.ds-result .ds-title{margin-top:.5rem}@media(hover:hover){.ds-result:hover{background:#e4e9ef}}.ds-result:focus-visible{outline:2px solid #2563eb;outline-offset:2px}"
+    },
+    {
+      "name": "Cancelled Event",
+      "kind": "card",
+      "refersTo": "event-block",
+      "description": "Day-plan block in its cancelled state: visible, struck through, named in words.",
+      "html": "<div class=\"ds-event\"><b class=\"ds-title ds-off\">Basen</b><span class=\"ds-cancelled\">Odwołane</span><span class=\"ds-meta\"><span class=\"ds-off\">17:00,</span> <i class=\"ds-dot\" style=\"background:#1c7c42\"></i>Tymek</span><span class=\"ds-soft\">Pływalnia Delfin</span></div>",
+      "css": ".ds-event{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:.125rem;width:100%;padding:.75rem 1rem;border:0;border-radius:.75rem;background:#eef1f5;color:#1f2933;text-align:left;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;}.ds-title{font-size:1.125rem;line-height:1.3;font-weight:500}.ds-meta{font-weight:500;font-variant-numeric:tabular-nums}.ds-soft{color:#55616d}.ds-dot{display:inline-block;width:.625rem;height:.625rem;margin-right:.3125rem;border-radius:50%}.ds-off{color:#55616d;text-decoration:line-through}.ds-cancelled{color:#b3261e;font-weight:500}"
+    },
+    {
+      "name": "Later Row",
+      "kind": "custom",
+      "refersTo": "later-row",
+      "description": "A row in \"Potem\"; opens its day.",
+      "html": "<button class=\"ds-later\"><span class=\"ds-date\"><b>21</b>gru</span><span><b class=\"ds-name\">Badanie krwi</b><span class=\"ds-info\">8:15, <i style=\"background:#6b3fa0\"></i>Krysia</span></span></button>",
+      "css": ".ds-later{display:flex;align-items:center;gap:1rem;width:100%;min-height:max(3rem,48px);padding:.5rem;border:0;border-radius:.75rem;background:none;color:#1f2933;text-align:left;cursor:pointer;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;}@media(hover:hover){.ds-later:hover{background:#e4e9ef}}.ds-later:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.ds-date{flex:0 0 2.5rem;text-align:center;color:#55616d;font-size:.875rem;line-height:1.2}.ds-date b{display:block;color:#1f2933;font-size:1.375rem;line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums}.ds-name{display:block;font-size:1.125rem;line-height:1.3;font-weight:500}.ds-info{display:block;color:#55616d;font-variant-numeric:tabular-nums}.ds-info i{display:inline-block;width:.625rem;height:.625rem;margin-right:.3125rem;border-radius:50%}"
+    },
+    {
+      "name": "Member Chips",
+      "kind": "chip",
+      "refersTo": "member-chip",
+      "description": "Answers \"Kogo dotyczy?\"; a selected chip takes the Member's color.",
+      "html": "<div class=\"ds-people\"><button class=\"ds-chip\" aria-pressed=\"false\">Cała rodzina</button><button class=\"ds-chip\" aria-pressed=\"true\" style=\"--c:#6b3fa0\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"flex:none;width:1.125rem;height:1.125rem;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></svg>Krysia</button><button class=\"ds-chip\" aria-pressed=\"false\" style=\"--c:#1c7c42\"><i></i>Tymek</button></div>",
+      "css": ".ds-people{display:flex;flex-wrap:wrap;gap:.5rem}.ds-chip{display:inline-flex;align-items:center;gap:.5rem;min-height:max(3rem,48px);padding:0 1rem;border:0;border-radius:1.75rem;background:#eef1f5;color:#1f2933;cursor:pointer;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;}.ds-chip i{width:.625rem;height:.625rem;border-radius:50%;background:var(--c)}.ds-chip[aria-pressed=\"true\"]{background:var(--c,#1f2933);color:#fff;font-weight:500}.ds-chip:focus-visible{outline:2px solid #2563eb;outline-offset:2px}"
+    },
+    {
+      "name": "Form Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Labelled text field, shown in its error state.",
+      "html": "<label class=\"ds-field\">Co się dzieje?<input aria-invalid=\"true\" placeholder=\"np. Okulista\"><span role=\"alert\">Wpisz nazwę, żeby zapisać wydarzenie.</span></label>",
+      "css": ".ds-field{display:block;color:#55616d;font:400 1rem/1.4 'Roboto Variable',Roboto,sans-serif;}.ds-field input{box-sizing:border-box;display:block;width:100%;min-height:3.5rem;margin-top:.375rem;padding:0 1rem;border:1px solid #84909c;border-radius:.75rem;background:#fff;color:#1f2933;font:inherit;font-size:1.125rem}.ds-field input::placeholder{color:#55616d;opacity:1}.ds-field input:focus-visible{border-color:#2563eb;outline:2px solid #2563eb;outline-offset:-1px}.ds-field input[aria-invalid=\"true\"]{border-color:#b3261e;outline-color:#b3261e}.ds-field [role=\"alert\"]{display:block;margin-top:.375rem;color:#b3261e}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calendar You Already Know",
+    "overview": "This is the month calendar people already have on their phones, carried out at the level of Google Calendar and Apple Calendar. The user chose that standard on purpose over more original directions. Familiarity is the feature: the person who wins every conflict is non-technical, opens the app rarely, and wants one date.\n\nThe system has one idea of its own. Search answers \"when\" first: each result opens with its date and time in the largest type on the screen, and the event title comes second. Everything else stays quiet so that this answer, the selected day and the colors of the people can be seen at once.\n\nThe surface is white, with cool grey blocks, near-black ink and one blue. It fails if it becomes harder to use, childish, or tiring on daily use.",
+    "keyCharacteristics": [
+      "One phone column: search, month grid, the selected day, then \"Potem\".",
+      "One blue for the app; the other hues belong to people.",
+      "Dots under dates show who is busy; names beside dots say who it is.",
+      "Flat grey blocks on white, with a single shadow under \"Dodaj\".",
+      "Roboto throughout, scaled by the user from 0.875 to 1.45."
+    ],
+    "rules": [
+      {
+        "name": "The Reserved Blue Rule",
+        "body": "Blue means the app: selection, today, actions, focus. No Member may be given a blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Color Is a Person Rule",
+        "body": "Apart from app blue and alert red, every hue on the screen is a Member. Do not use a hue for event categories, weekends, holidays or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Named Dot Rule",
+        "body": "A Member's color appears beside their name, or as a grid dot whose names are one tap away in the day plan. Color is never the only way to learn whom an event concerns.",
+        "section": "colors"
+      },
+      {
+        "name": "The When First Rule",
+        "body": "In search results the date and time come before the title and are the largest type on the screen. Nothing else on that screen may match their size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Four Sizes Rule",
+        "body": "The user picks \"Mała\" (0.875), \"Standardowa\" (1), \"Duża\" (1.2) or \"Bardzo duża\" (1.45), stored per account, and this multiplies the root font size. Set type in `rem`, and check every layout at 360px on all four steps.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "Only \"Dodaj\" casts a shadow, because only \"Dodaj\" floats.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do open every search result with its date and time at 1.625rem, weight 600.",
+      "Do put a name beside a Member's dot everywhere outside the grid.",
+      "Do keep every target at least 48px high, and check 360px at text scales 0.875, 1, 1.2 and 1.45.",
+      "Do give every icon a visible word, or place it inside a labelled field.",
+      "Do keep Cancelled Events visible: struck through, with the word \"Odwołane\".",
+      "Do check that a new Member color passes 4.5:1 against both white and the grey fill (#eef1f5), and is clearly neither blue nor alert red.",
+      "Do write interface text in short, everyday Polish."
+    ],
+    "donts": [
+      "Don't give a Member a blue; blue belongs to selection, today and actions.",
+      "Don't use a hue to mean a category, a weekend or a holiday.",
+      "Don't replace the dots under dates with strokes; the user chose dots.",
+      "Don't add shadows to event blocks, bars or fields.",
+      "Don't add illustrations, mascots or playful effects; the app serves adults as much as children.",
+      "Don't let anything on the search results screen match or exceed the size of the date."
+    ]
+  }
+}
