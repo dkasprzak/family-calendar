@@ -292,7 +292,8 @@ The familiar month, used both to browse and to pick a date in the form.
 - **Header:** month and year on the left; neighbouring months on the right as a chevron with a short name ("lis", "sty"). The buttons are at least 48px wide and the header items sit 6px apart, so the longest month name fits on one line. A horizontal swipe also changes the month.
 - **Day states:** default ink; past grey; today in deep blue on a tint circle; selected in white on a blue circle, which also wins over today; hover on a grey circle.
 - **Dots:** one per Member with something that day, 2px apart. A whole-family event shows every Member's dot. A shared event from another family adds a hollow ink ring; a Cancelled Event adds one grey dot in place of its Members' dots.
-- **Multi-day events:** their dots repeat under every day they cover.
+- **Multi-day events:** one continuous bar across the days they cover, never repeated dots (decided after the prototype, which still repeats dots).
+- **Limit:** at most four dots under a date; the rest become a count, for example "+2" (decided after the prototype).
 - **In the form:** the same grid with the same dots, so free days are visible. Past days are disabled and the button for the previous month is hidden in the current month.
 
 ### Event Blocks
@@ -317,8 +318,8 @@ White, outlined, rounded 0.75rem, with a soft label above in plain words ("Co si
 
 ### Open, Not Decided
 Do not treat today's behavior here as a rule.
-- **More than five Members.** Only five Member colors exist and the dot row was sized for five; the shared ring and the cancelled dot already come on top of those. How the grid marks a larger family is undecided.
-- **Multi-day events.** Repeated dots are what is built. Whether these events should become one continuous bar is undecided.
+- **More than five Members.** Only five Member colors exist. Dots are capped at four plus a count, so the grid holds; how further Members get distinguishable colors is undecided.
+- **Multi-day bar.** Its color when an event concerns several Members is undecided; neutral is proposed.
 - **Not designed yet:** the save confirmation, the text size setting, event editing and cancelling, a dark theme, and wide screens.
 
 ## Do's and Don'ts

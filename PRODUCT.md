@@ -31,7 +31,7 @@ Used on a phone, often one-handed, in short visits. Polish UI. Events are doctor
 - Domain terms: `GLOSSARY.md`. Binding decisions: `docs/adr/`.
 - Events: timed, all-day, multi-day, weekly, yearly, private, cancelled (stays visible).
 - Search must understand everyday words: "lekarz" has to find "Kardiolog, dr Nowak".
-- A family can have more than five Members; the limit of the per-person marks is undecided.
+- A family can have more than five Members; the grid shows at most four dots per day and then a count.
 - One time zone, Europe/Warsaw.
 
 ## Evidence on Hand
