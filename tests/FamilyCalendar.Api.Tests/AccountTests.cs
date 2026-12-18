@@ -75,7 +75,7 @@ public sealed class AccountTests(PostgresServer postgres)
         var responses = await Task.WhenAll(phone.Post("/api/account", consents), tablet.Post("/api/account", consents));
 
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.NoContent, r.StatusCode));
-        await phone.Post("/api/families", new { name = "Nowakowie", memberName = "Krysia" });
+        await phone.Post("/api/families", new { id = Guid.NewGuid(), name = "Nowakowie", memberName = "Krysia" });
         Assert.Equal("ready", await tablet.Status());
     }
 }

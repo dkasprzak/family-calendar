@@ -1,8 +1,10 @@
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 
 namespace FamilyCalendar.Api.Login;
 
-/// <summary>Slows down guessing and mass mailing from one IP address, whatever emails it uses.</summary>
+/// <summary>Slows down guessing and mass mailing from one network, whatever emails it uses.</summary>
 public static class NetworkRateLimit
 {
     public const string Policy = "login-per-network";
@@ -17,7 +19,7 @@ public static class NetworkRateLimit
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             limiter.AddPolicy(Policy, http => RateLimitPartition.GetFixedWindowLimiter(
-                http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                NetworkOf(http.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = http.RequestServices.GetRequiredService<IConfiguration>()
@@ -25,4 +27,13 @@ public static class NetworkRateLimit
                     Window = Window,
                 }));
         });
+
+    /// <summary>An IPv4 address, or the /64 that one IPv6 subscriber can pick addresses from freely.</summary>
+    private static string NetworkOf(IPAddress? address) => address switch
+    {
+        null => "unknown",
+        { IsIPv4MappedToIPv6: true } => address.MapToIPv4().ToString(),
+        { AddressFamily: AddressFamily.InterNetworkV6 } => Convert.ToHexString(address.GetAddressBytes().AsSpan(0, 8)),
+        _ => address.ToString(),
+    };
 }

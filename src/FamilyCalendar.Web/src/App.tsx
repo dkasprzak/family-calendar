@@ -20,7 +20,7 @@ export function App() {
       history.replaceState(null, '', '/')
       setLinkToken(null)
     }
-    return <LinkScreen token={linkToken} onDone={leave} />
+    return <LinkScreen token={linkToken} isLoggedIn={me.data !== undefined && me.data.status !== 'loggedOut'} onDone={leave} />
   }
 
   if (me.data === undefined) {

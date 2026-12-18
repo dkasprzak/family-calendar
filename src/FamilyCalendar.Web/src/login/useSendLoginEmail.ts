@@ -10,8 +10,3 @@ export const useSendLoginEmail = (onSent: (pending: PendingLogin) => void) =>
     },
     onSuccess: onSent,
   })
-
-export const sendingProblems = {
-  429: 'Za dużo prób. Użyj kodu z ostatniej wiadomości albo spróbuj za godzinę.',
-  503: 'Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.',
-}

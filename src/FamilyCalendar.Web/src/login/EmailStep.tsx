@@ -4,8 +4,8 @@ import { explain } from '../messages'
 import { Button } from '../ui/Button'
 import { Field, Form, FormError } from '../ui/Form'
 import { Screen } from '../ui/Screen'
-import type { PendingLogin } from './pendingLogin'
-import { sendingProblems, useSendLoginEmail } from './useSendLoginEmail'
+import { loadPendingLogin, type PendingLogin } from './pendingLogin'
+import { useSendLoginEmail } from './useSendLoginEmail'
 
 type Props = {
   email: string
@@ -13,7 +13,12 @@ type Props = {
   onSent: (pending: PendingLogin) => void
 }
 
-const wrongEmail = 'Wpisz swój e-mail, np. krysia@poczta.pl.'
+const sendingProblems = {
+  429: 'Za dużo prób. Otwórz link z ostatniej wiadomości albo spróbuj za godzinę.',
+  503: 'Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.',
+}
+
+const invalidEmailMessage = 'Wpisz swój e-mail, np. krysia@poczta.pl.'
 
 export function EmailStep({ email, onEmailChange, onSent }: Props) {
   const [errors, setErrors] = useState<{ email?: string }>({})
@@ -22,11 +27,14 @@ export function EmailStep({ email, onEmailChange, onSent }: Props) {
   const submit = () => {
     const address = email.trim()
     const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)
-    setErrors(isValid ? {} : { email: wrongEmail })
+    setErrors(isValid ? {} : { email: invalidEmailMessage })
     if (!isValid) return send.reset()
+    // Somebody who went back without changing anything already has a working code.
+    const alreadySent = loadPendingLogin()
+    if (alreadySent?.email === address) return onSent(alreadySent)
     send.mutate(address, {
       onError: (error) => {
-        if (error instanceof ApiError && error.status === 400) setErrors({ email: wrongEmail })
+        if (error instanceof ApiError && error.status === 400) setErrors({ email: invalidEmailMessage })
       },
     })
   }

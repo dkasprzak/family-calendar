@@ -7,12 +7,17 @@ import { Button } from '../ui/Button'
 import { Field, Form, FormError } from '../ui/Form'
 import { Screen } from '../ui/Screen'
 import { forgetPendingLogin, type PendingLogin } from './pendingLogin'
-import { sendingProblems, useSendLoginEmail } from './useSendLoginEmail'
+import { useSendLoginEmail } from './useSendLoginEmail'
 
 type Props = {
   pending: PendingLogin
   onSentAgain: (pending: PendingLogin) => void
   onChangeEmail: () => void
+}
+
+const sendingProblems = {
+  429: 'Za dużo prób. Użyj kodu z ostatniej wiadomości albo spróbuj za godzinę.',
+  503: 'Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.',
 }
 
 export function CodeStep({ pending, onSentAgain, onChangeEmail }: Props) {

@@ -21,6 +21,8 @@ export function startFakeApi(initial: Me) {
   let me = initial
   const state = {
     sentTo: [] as string[],
+    /** The id in every request to create a Family, failed ones included. */
+    familyIds: [] as unknown[],
     /** Replace to make an endpoint fail with this status. */
     failures: {} as Partial<Record<string, number>>,
     set me(value: Me) {
@@ -30,9 +32,10 @@ export function startFakeApi(initial: Me) {
 
   const post = (path: string, handle: (body: Record<string, unknown>) => Response) =>
     http.post(path, async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>
+      if (path === '/api/families') state.familyIds.push(body.id)
       const failure = state.failures[path]
-      if (failure) return HttpResponse.json({ status: failure }, { status: failure })
-      return handle((await request.json()) as Record<string, unknown>)
+      return failure ? problem(failure) : handle(body)
     })
   const noContent = () => new HttpResponse(null, { status: 204 })
   const problem = (status: number) => HttpResponse.json({ status }, { status })

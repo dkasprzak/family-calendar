@@ -166,6 +166,27 @@ public sealed class LoginTests(PostgresServer postgres)
     }
 
     [Fact]
+    public async Task Changing_the_address_within_one_ipv6_network_does_not_avoid_the_limit()
+    {
+        await using var app = new TestApp(postgres, new()
+        {
+            ["Login:RequestsPerNetwork"] = "1",
+            ["ForwardedHeaders_Enabled"] = "true",
+        });
+
+        Assert.Equal(HttpStatusCode.Gone, await GuessFrom("2001:db8:1:1::1"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await GuessFrom("2001:db8:1:1:ffff::2"));
+        Assert.Equal(HttpStatusCode.Gone, await GuessFrom("2001:db8:1:2::1"));
+
+        async Task<HttpStatusCode> GuessFrom(string address)
+        {
+            using var http = app.CreateClient();
+            http.DefaultRequestHeaders.Add("X-Forwarded-For", address);
+            return (await new TestDevice(app, http).OpenLink("guess")).StatusCode;
+        }
+    }
+
+    [Fact]
     public async Task Asking_for_a_code_does_not_reveal_whether_the_email_has_an_account()
     {
         await using var app = new TestApp(postgres);

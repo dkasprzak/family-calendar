@@ -4,7 +4,7 @@ public sealed class Family
 {
     public const int MaxNameLength = 60;
 
-    public Guid Id { get; init; } = Guid.CreateVersion7();
+    public required Guid Id { get; init; }
 
     public required string Name { get; set; }
 }

@@ -40,6 +40,6 @@ export const api = {
   openLink: (token: string) => post('/api/login/link', { token }),
   createAccount: (confirmations: { isAtLeast16: boolean; consentsToHealthData: boolean }) =>
     post('/api/account', confirmations),
-  createFamily: (family: { name: string; memberName: string }) => post('/api/families', family),
+  createFamily: (family: { id: string; name: string; memberName: string }) => post('/api/families', family),
   logOut: () => post('/api/logout'),
 }

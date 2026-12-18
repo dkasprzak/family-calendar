@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CodeStep } from './CodeStep'
 import { EmailStep } from './EmailStep'
-import { forgetPendingLogin, loadPendingLogin, savePendingLogin, type PendingLogin } from './pendingLogin'
+import { loadPendingLogin, savePendingLogin, type PendingLogin } from './pendingLogin'
 
 export function LoginScreen() {
   const [pending, setPending] = useState(loadPendingLogin)
@@ -12,11 +12,9 @@ export function LoginScreen() {
     setPending(sent)
   }
 
-  if (!pending) return <EmailStep email={email} onEmailChange={setEmail} onSent={remember} />
-
-  const changeEmail = () => {
-    forgetPendingLogin()
-    setPending(null)
-  }
-  return <CodeStep pending={pending} onSentAgain={remember} onChangeEmail={changeEmail} />
+  return pending ? (
+    <CodeStep pending={pending} onSentAgain={remember} onChangeEmail={() => setPending(null)} />
+  ) : (
+    <EmailStep email={email} onEmailChange={setEmail} onSent={remember} />
+  )
 }

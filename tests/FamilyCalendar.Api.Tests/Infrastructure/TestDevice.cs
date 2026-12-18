@@ -8,8 +8,6 @@ namespace FamilyCalendar.Api.Tests.Infrastructure;
 /// <summary>Talks to the API the way a browser does: JSON over HTTP with a cookie jar.</summary>
 public sealed class TestDevice(TestApp app, HttpClient http)
 {
-    public HttpClient Http => http;
-
     public Task<HttpResponseMessage> Post(string url, object? body = null) =>
         http.PostAsJsonAsync(url, body ?? new { }, TestContext.Current.CancellationToken);
 

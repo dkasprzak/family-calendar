@@ -19,6 +19,7 @@ public sealed class PostgresServer : IAsyncLifetime
         new Npgsql.NpgsqlConnectionStringBuilder(_container.GetConnectionString())
         {
             Database = $"test_{Guid.NewGuid():N}",
-            MaxPoolSize = 10,
+            // Idle connections of finished tests would otherwise add up to the server's limit.
+            Pooling = false,
         }.ConnectionString;
 }

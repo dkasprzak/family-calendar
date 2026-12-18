@@ -16,8 +16,8 @@ export function ConsentScreen({ email }: { email: string }) {
 
   const submit = () => {
     setErrors({
-      ...(!isAtLeast16 && { age: 'Musisz mieć co najmniej 16 lat, żeby założyć konto.' }),
-      ...(!consentsToHealthData && { health: 'Bez tej zgody nie możemy prowadzić Twojego kalendarza.' }),
+      ...(!isAtLeast16 && { age: 'Zaznacz to pole, jeśli masz co najmniej 16 lat. Młodsze osoby nie mogą mieć konta.' }),
+      ...(!consentsToHealthData && { health: 'Zaznacz zgodę, żeby korzystać z kalendarza.' }),
     })
     if (isAtLeast16 && consentsToHealthData) create.mutate({ isAtLeast16, consentsToHealthData })
   }

@@ -1,4 +1,5 @@
 using FamilyCalendar.Api.Accounts;
+using FamilyCalendar.Api.Data;
 using FamilyCalendar.Api.Email;
 using FamilyCalendar.Api.Sessions;
 
@@ -40,30 +41,37 @@ public static class LoginEndpoints
     }
 
     private static async Task<IResult> EnterCode(
-        EnterCodeBody body, LoginService logins, SessionStore sessions, HttpContext http)
+        EnterCodeBody body, LoginService logins, SessionStore sessions, AppDbContext db, HttpContext http)
     {
+        // Together, so that a failure in between does not use up the code without logging in.
+        await using var transaction = await db.Database.BeginTransactionAsync(http.RequestAborted);
         var (outcome, email) = await logins.EnterCodeAsync(body.LoginId, body.Code ?? "", http.RequestAborted);
-        switch (outcome)
+        if (outcome is CodeOutcome.Confirmed)
         {
-            case CodeOutcome.Confirmed:
-                await sessions.StartAsync(http, email!);
-                return Results.NoContent();
-            case CodeOutcome.WrongCode:
-                return Results.Problem(statusCode: StatusCodes.Status400BadRequest);
-            default:
-                return Results.Problem(statusCode: StatusCodes.Status410Gone);
+            await sessions.StartAsync(http, email!);
         }
+
+        // A wrong code must be saved too: it counts as an attempt.
+        await transaction.CommitAsync(http.RequestAborted);
+        return outcome switch
+        {
+            CodeOutcome.Confirmed => Results.NoContent(),
+            CodeOutcome.WrongCode => Results.Problem(statusCode: StatusCodes.Status400BadRequest),
+            _ => Results.Problem(statusCode: StatusCodes.Status410Gone),
+        };
     }
 
     private static async Task<IResult> OpenLink(
-        OpenLinkBody body, LoginService logins, SessionStore sessions, HttpContext http)
+        OpenLinkBody body, LoginService logins, SessionStore sessions, AppDbContext db, HttpContext http)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(http.RequestAborted);
         if (await logins.OpenLinkAsync(body.Token ?? "", http.RequestAborted) is not { } email)
         {
             return Results.Problem(statusCode: StatusCodes.Status410Gone);
         }
 
         await sessions.StartAsync(http, email);
+        await transaction.CommitAsync(http.RequestAborted);
         return Results.NoContent();
     }
 }

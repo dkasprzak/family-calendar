@@ -71,11 +71,10 @@ public sealed class SessionStore(AppDbContext db, TimeProvider clock)
                 set => set.SetProperty(s => s.AccountId, accountId).SetProperty(s => s.ExpiresAt, expiresAt), ct);
     }
 
-    public async Task<IResult> EndAsync(HttpContext http)
+    public async Task EndAsync(HttpContext http)
     {
         await DeleteCurrentAsync(http);
         SessionCookie.Delete(http);
-        return Results.NoContent();
     }
 
     private async Task DeleteCurrentAsync(HttpContext http)

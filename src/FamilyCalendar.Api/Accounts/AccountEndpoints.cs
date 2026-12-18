@@ -34,21 +34,21 @@ public static class AccountEndpoints
     public static void MapAccount(this RouteGroupBuilder api)
     {
         api.MapGet("/me", GetMe).AllowAnonymous();
-        api.MapPost("/logout", (SessionStore sessions, HttpContext http) => sessions.EndAsync(http)).AllowAnonymous();
+        api.MapPost("/logout", LogOut).AllowAnonymous();
     }
 
     /// <summary>The one thing a device can do with a confirmed email but no Account yet.</summary>
     public static void MapCreateAccount(this IEndpointRouteBuilder app) =>
         app.MapPost("/api/account", CreateAccount).RequireAuthorization(SessionPolicies.ConfirmedEmail);
 
-    private static async Task<Me> GetMe(ClaimsPrincipal user, AppDbContext db, CancellationToken ct)
+    private static async Task<Me> GetMe(ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
     {
-        if (user.FindConfirmedEmail() is not { } email)
+        if (principal.FindConfirmedEmail() is not { } email)
         {
             return new Me(MeStatus.LoggedOut);
         }
 
-        if (user.FindAccountId() is not { } accountId)
+        if (principal.FindAccountId() is not { } accountId)
         {
             return new Me(MeStatus.ConsentNeeded, email);
         }
@@ -69,8 +69,14 @@ public static class AccountEndpoints
             families);
     }
 
+    private static async Task<IResult> LogOut(SessionStore sessions, HttpContext http)
+    {
+        await sessions.EndAsync(http);
+        return Results.NoContent();
+    }
+
     private static async Task<IResult> CreateAccount(
-        CreateAccountBody body, ClaimsPrincipal user, AppDbContext db, SessionStore sessions, TimeProvider clock,
+        CreateAccountBody body, ClaimsPrincipal principal, AppDbContext db, SessionStore sessions, TimeProvider clock,
         CancellationToken ct)
     {
         var errors = new Dictionary<string, string[]>();
@@ -89,7 +95,7 @@ public static class AccountEndpoints
             return Results.ValidationProblem(errors);
         }
 
-        var email = user.FindConfirmedEmail()!;
+        var email = principal.FindConfirmedEmail()!;
         if (!await db.Accounts.AnyAsync(a => a.Email == email, ct))
         {
             var now = clock.GetUtcNow();

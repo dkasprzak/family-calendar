@@ -7,8 +7,16 @@ import { FormError } from '../ui/Form'
 import { Screen } from '../ui/Screen'
 import { forgetPendingLogin } from './pendingLogin'
 
+type Props = {
+  token: string
+  isLoggedIn: boolean
+  onDone: () => void
+}
+
+const isUsedUp = (error: unknown) => error instanceof ApiError && error.status === 410
+
 /** Waits for a tap: mail scanners open links on their own and would use up this one. */
-export function LinkScreen({ token, onDone }: { token: string; onDone: () => void }) {
+export function LinkScreen({ token, isLoggedIn, onDone }: Props) {
   const refreshMe = useRefreshMe()
   const open = useMutation({
     mutationFn: () => api.openLink(token),
@@ -17,9 +25,13 @@ export function LinkScreen({ token, onDone }: { token: string; onDone: () => voi
       await refreshMe()
       onDone()
     },
+    onError: (error) => {
+      // An old email is a fine way back into the app on a device that is still logged in.
+      if (isUsedUp(error) && isLoggedIn) onDone()
+    },
   })
 
-  if (open.error instanceof ApiError && open.error.status === 410) {
+  if (isUsedUp(open.error)) {
     return (
       <Screen key="used" title="Ten link już nie działa">
         <p>Każdy link działa tylko raz i przez 10 minut. Wyślemy Ci nowy.</p>

@@ -134,6 +134,46 @@ test('a mistyped email can be changed', async () => {
   await expect.element(screen.getByLabelText('Twój e-mail')).toHaveValue('krysia@exmaple.com')
 })
 
+test('going back to the same email leads to the code already sent', async () => {
+  const api = startFakeApi(loggedOut)
+  const screen = await openApp()
+  await screen.getByLabelText('Twój e-mail').fill('krysia@example.com')
+  await screen.getByRole('button', { name: 'Wyślij kod' }).click()
+  await screen.getByRole('button', { name: 'Zmień e-mail' }).click()
+
+  await screen.getByRole('button', { name: 'Wyślij kod' }).click()
+
+  await expect.element(screen.getByLabelText('Kod z e-maila')).toBeVisible()
+  expect(api.sentTo).toHaveLength(1)
+})
+
+test('an old link does not bother somebody who is already logged in', async () => {
+  startFakeApi(ready)
+  const screen = await openApp('/login/link#used-token')
+
+  await screen.getByRole('button', { name: 'Zaloguj się' }).click()
+
+  await expect.element(screen.getByRole('heading', { name: 'Nowakowie' })).toBeVisible()
+})
+
+test('trying again after a lost answer asks for the same family', async () => {
+  const api = startFakeApi(familyNeeded)
+  api.failures['/api/families'] = 500
+  const screen = await openApp()
+  await screen.getByLabelText('Nazwa rodziny').fill('Nowakowie')
+  await screen.getByLabelText('Twoje imię').fill('Krysia')
+  await screen.getByRole('button', { name: 'Załóż rodzinę' }).click()
+  await expect.element(screen.getByRole('alert')).toBeVisible()
+
+  api.failures = {}
+  await screen.getByRole('button', { name: 'Załóż rodzinę' }).click()
+
+  await expect.element(screen.getByRole('heading', { name: 'Nowakowie' })).toBeVisible()
+  expect(api.familyIds).toHaveLength(2)
+  expect(api.familyIds[0]).toMatch(/^[0-9a-f-]{36}$/)
+  expect(api.familyIds[1]).toBe(api.familyIds[0])
+})
+
 test('the link logs in only after a tap, so that mail scanners do not use it up', async () => {
   startFakeApi(loggedOut)
   const screen = await openApp('/login/link#good-token')
@@ -167,8 +207,8 @@ test('each missing confirmation is pointed out', async () => {
   await age.click()
   await screen.getByRole('button', { name: 'Dalej' }).click()
 
-  await expect.element(health).toHaveAccessibleDescription(/Bez tej zgody/)
-  await expect.element(age).not.toHaveAccessibleDescription(/Musisz/)
+  await expect.element(health).toHaveAccessibleDescription(/Zaznacz zgodę/)
+  await expect.element(age).not.toHaveAccessibleDescription(/Zaznacz/)
 })
 
 test('missing names are pointed out when creating a family', async () => {
