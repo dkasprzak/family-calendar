@@ -1,0 +1,47 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { CalendarScreen } from './CalendarScreen'
+import { ConsentScreen } from './ConsentScreen'
+import { CreateFamilyScreen } from './CreateFamilyScreen'
+import { LinkScreen } from './login/LinkScreen'
+import { LoginScreen } from './login/LoginScreen'
+import { meQuery } from './me'
+import { Button } from './ui/Button'
+import { Screen } from './ui/Screen'
+
+const readLinkToken = () => (location.pathname === '/login/link' ? location.hash.slice(1) : null)
+
+export function App() {
+  const [linkToken, setLinkToken] = useState(readLinkToken)
+  const me = useQuery(meQuery)
+
+  if (linkToken !== null) {
+    const leave = () => {
+      history.replaceState(null, '', '/')
+      setLinkToken(null)
+    }
+    return <LinkScreen token={linkToken} onDone={leave} />
+  }
+
+  if (me.data === undefined) {
+    return me.isError ? (
+      <Screen title="Nie udało się połączyć">
+        <p>Sprawdź, czy telefon ma internet.</p>
+        <Button busy={me.isFetching} onClick={() => me.refetch()}>
+          Spróbuj ponownie
+        </Button>
+      </Screen>
+    ) : null
+  }
+
+  switch (me.data.status) {
+    case 'loggedOut':
+      return <LoginScreen />
+    case 'consentNeeded':
+      return <ConsentScreen email={me.data.email} />
+    case 'familyNeeded':
+      return <CreateFamilyScreen />
+    case 'ready':
+      return <CalendarScreen families={me.data.families} />
+  }
+}

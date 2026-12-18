@@ -1,0 +1,55 @@
+using FamilyCalendar.Api.Accounts;
+using FamilyCalendar.Api.Families;
+using FamilyCalendar.Api.Login;
+using FamilyCalendar.Api.Sessions;
+using Microsoft.EntityFrameworkCore;
+
+namespace FamilyCalendar.Api.Data;
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<Account> Accounts => Set<Account>();
+
+    public DbSet<Family> Families => Set<Family>();
+
+    public DbSet<Member> Members => Set<Member>();
+
+    public DbSet<LoginRequest> LoginRequests => Set<LoginRequest>();
+
+    public DbSet<Session> Sessions => Set<Session>();
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        model.Entity<Account>(account =>
+        {
+            account.Property(a => a.Email).HasMaxLength(EmailAddress.MaxLength);
+            account.HasIndex(a => a.Email).IsUnique();
+        });
+
+        model.Entity<Family>(family => family.Property(f => f.Name).HasMaxLength(Family.MaxNameLength));
+
+        model.Entity<Member>(member =>
+        {
+            member.Property(m => m.Name).HasMaxLength(Member.MaxNameLength);
+            member.Property(m => m.Role).HasConversion<string>().HasMaxLength(20);
+            member.HasOne<Family>().WithMany().HasForeignKey(m => m.FamilyId).OnDelete(DeleteBehavior.Cascade);
+            member.HasOne<Account>().WithMany().HasForeignKey(m => m.AccountId).OnDelete(DeleteBehavior.SetNull);
+            member.HasIndex(m => new { m.FamilyId, m.AccountId }).IsUnique();
+        });
+
+        model.Entity<LoginRequest>(login =>
+        {
+            login.Property(l => l.Email).HasMaxLength(EmailAddress.MaxLength);
+            login.HasIndex(l => l.Email);
+            login.HasIndex(l => l.LinkTokenHash).IsUnique();
+        });
+
+        model.Entity<Session>(session =>
+        {
+            session.Property(s => s.Email).HasMaxLength(EmailAddress.MaxLength);
+            session.HasIndex(s => s.Email);
+            session.HasIndex(s => s.TokenHash).IsUnique();
+            session.HasOne<Account>().WithMany().HasForeignKey(s => s.AccountId).OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+}

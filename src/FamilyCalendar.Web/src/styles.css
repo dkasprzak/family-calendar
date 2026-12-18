@@ -1,0 +1,221 @@
+/* Tokens and sizes come from DESIGN.md. */
+:root {
+  --ground: #ffffff;
+  --ink: #1f2933;
+  --soft: #55616d;
+  --field-border: #84909c;
+  --fill: #eef1f5;
+  --blue: #2563eb;
+  --blue-deep: #1d4fd0;
+  --blue-selection: #c9dafd;
+  --red: #b3261e;
+  --target: max(3rem, 48px);
+  accent-color: var(--blue);
+}
+
+/* The person's text size multiplies the one set in their phone. */
+html {
+  font-size: calc(100% * var(--font-scale, 1));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1rem / 1.4 'Roboto Variable', sans-serif;
+}
+
+::selection {
+  background: var(--blue-selection);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+strong {
+  font-weight: 500;
+}
+
+.screen,
+.calendar {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 2.5rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.field label {
+  color: var(--soft);
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 1rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.75rem;
+  background: var(--ground);
+  color: inherit;
+  caret-color: var(--blue);
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.field input:focus {
+  border-color: var(--blue);
+  outline: 1px solid var(--blue);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--red);
+  outline: 1px solid var(--red);
+}
+
+.checkbox label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: var(--target);
+  padding: 0.75rem 0;
+}
+
+.checkbox input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+}
+
+.checkbox input[aria-invalid='true'] {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.error {
+  color: var(--red);
+}
+
+.button {
+  min-height: var(--target);
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button-filled {
+  padding: 0.5rem 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--blue);
+  color: var(--ground);
+}
+
+.button-filled:active {
+  background: var(--blue-deep);
+}
+
+.button-text {
+  padding: 0.5rem 0.75rem;
+  border-radius: 1.5rem;
+  background: none;
+  color: var(--blue-deep);
+}
+
+.button-text:hover {
+  background: var(--fill);
+}
+
+.button:focus-visible,
+.checkbox input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.more-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  color: var(--soft);
+}
+
+/* Lines the text of the buttons up with the text above them. */
+.more-actions .button-text {
+  margin-left: -0.75rem;
+}
+
+.more-actions p:empty {
+  display: none;
+}
+
+.calendar header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+}
+
+.calendar h1 {
+  font-size: 1.375rem;
+}
+
+.calendar .button-text {
+  margin-right: -0.75rem;
+}
+
+.empty {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--fill);
+}
