@@ -1,0 +1,25 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #d5d8dc; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select { font: inherit; color: inherit; border-radius: 0; }
+button, select, summary, label { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+
+/* Phone-sized stage. The prototype bar sits below it, never over the design. */
+.stage { position: relative; height: calc(100dvh - 52px); max-width: 430px; margin: 0 auto; overflow: hidden auto; overflow-wrap: break-word; }
+.extras label { display: block; }
+.extras input:not([type='checkbox']), .extras select { display: block; width: 100%; min-height: max(3rem, 48px); }
+.extras .check { display: flex; align-items: center; gap: .75rem; min-height: max(3rem, 48px); }
+.extras .check input { width: 1.5rem; height: 1.5rem; }
+.extras summary { min-height: max(3rem, 48px); display: flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; }
+
+.proto-bar { position: fixed; inset: auto 0 0; height: 52px; display: flex; align-items: center; justify-content: center; gap: 4px; background: #000; color: #fff; font: 14px system-ui, sans-serif; z-index: 99; }
+.proto-bar span { min-width: 92px; text-align: center; font-weight: 600; }
+.proto-bar button { min-width: 48px; height: 48px; border: 0; background: none; color: #fff; }
+.proto-bar .proto-font { border-left: 1px solid #555; padding: 0 12px; width: 150px; }
+.proto-toast:empty { display: none; }
+.proto-toast { position: fixed; inset: auto 0 0; height: 52px; display: grid; place-items: center; pointer-events: none; background: #000; color: #fff; font: 600 15px system-ui, sans-serif; z-index: 100; }

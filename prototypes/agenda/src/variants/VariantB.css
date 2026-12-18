@@ -1,0 +1,35 @@
+.vb { --ink: #16265c; min-height: 100%; display: flex; flex-direction: column; padding: 1.25rem 1.25rem 0; background: #cfe1f7; color: var(--ink); font: 400 1.0625rem/1.5 'Andika', sans-serif; }
+.vb button { min-height: max(3rem, 48px); }
+.vb-q { font-size: 1.75rem; line-height: 1.55; font-weight: 400; }
+.vb-q select, .vb-q input, .vb-q .blank { border: 0; border-bottom: 3px solid var(--ink); background: none; padding: 0 .15rem; font-weight: 700; max-width: 100%; min-height: max(3rem, 48px); }
+.vb-q select { field-sizing: content; }
+.vb-q input[type='search'] { width: calc(100% - 1.1em); appearance: none; }
+.vb-q input::placeholder { color: #4f5f94; font-weight: 400; opacity: 1; }
+.vb-hints { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: .5rem 0 1rem; }
+.vb-hints button { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: .25em; }
+.vb-hints button[aria-pressed='true'] { font-weight: 700; text-decoration-thickness: 3px; }
+.vb-a { margin: 0 -1.25rem; padding: 1.25rem; background: #fff; }
+.vb-date { font-size: 2.4rem; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+.vb-time { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; margin: .25rem 0 .75rem; font-size: 1.75rem; line-height: 1.3; font-weight: 700; }
+.vb-time span { font-size: 1.0625rem; font-weight: 400; }
+.vb-a h2 { font-size: 1.35rem; line-height: 1.3; }
+.vb .off { color: #56617f; }
+.vb .off .vb-date, .vb .off h2, .vb .off .t { text-decoration: line-through; }
+.vb h3 { margin: 1.5rem 0 .25rem; font-size: 1.35rem; }
+.vb-rest { margin-bottom: 1rem; }
+.vb-rest button { display: block; width: 100%; padding: .6rem 0; border: 0; background: none; text-align: left; line-height: 1.4; }
+.vb-rest button > b { display: block; }
+.vb-main { position: sticky; bottom: 0; margin: auto -1.25rem 0; border: 0; padding: .9rem; background: var(--ink); color: #fff; font-size: 1.25rem; font-weight: 700; }
+.vb-main:disabled { background: #5d6a96; }
+.vb-back { align-self: start; border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: .25em; }
+.vb-write { padding: .5rem 0 1rem; }
+.vb-write > input { display: block; width: 100%; margin: .35rem 0; }
+.vb-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; }
+.vb-row input { flex: 1 1 6em; min-width: 0; font-size: 1.4rem; }
+.vb-echo { display: block; font-size: 1.0625rem; min-height: 1.6em; }
+.vb-who { margin: .5rem 0; padding: .5rem 1rem; background: #fff; font-size: 1.25rem; }
+.vb-who label { display: flex; align-items: center; gap: .75rem; min-height: max(3rem, 48px); }
+.vb-who input { width: 1.5rem; height: 1.5rem; min-height: 0; }
+.vb-who button { width: 100%; border: 2px solid var(--ink); background: none; font-weight: 700; }
+.vb .extras { margin-bottom: 1.5rem; }
+.vb .extras input:not([type='checkbox']), .vb .extras select { border: 0; border-bottom: 2px solid var(--ink); background: none; font-weight: 700; }
