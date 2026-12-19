@@ -1,23 +1,23 @@
 import { expect, test } from 'vitest'
 import type { Me } from '../src/api'
-import { anEvent, consentNeeded, familyNeeded, loggedOut, ready, startFakeApi } from './fakeApi'
+import { anEvent, consentNeeded, familyNeeded, familyOf, loggedOut, startFakeApi } from './fakeApi'
 import { openApp, type Screen } from './openApp'
 
 const unbroken = 'Konstantynopolitańczykowianeczka'.repeat(3)
-const events = ['2026-12-18', '2027-11-30'].map((date) =>
-  anEvent({ title: unbroken, date, startTime: '10:00:00', endTime: '11:30:00', place: unbroken, note: unbroken }),
-)
-
-const longName: Me = {
-  ...ready,
-  families: [
-    {
-      id: 'f1',
-      name: 'Brzęczyszczykiewiczowie-Konstantynopolitańczykowianeczkowie',
-      member: { id: 'm1', name: 'Krysia', role: 'owner' },
-    },
-  ],
+// Twelve people, some with the longest name there can be: the most dots, the widest "+8", the longest chips.
+const big = familyOf('Krysia', unbroken.slice(0, 40), ...Array.from({ length: 10 }, (_, i) => `Aleksandra ${i}`))
+const bigFamily: Me = {
+  ...big,
+  families: [{ ...big.families[0], name: 'Brzęczyszczykiewiczowie-Konstantynopolitańczykowianeczkowie' }],
 }
+
+const long = { title: unbroken, startTime: '10:00:00', endTime: '11:30:00', place: unbroken, note: unbroken }
+const events = [
+  ...['2026-12-18', '2027-11-30'].map((date) =>
+    anEvent({ ...long, date, concerns: big.families[0].members.slice(0, 3) }),
+  ),
+  ...['2026-12-19', '2026-12-20', '2026-12-21', '2027-10-31'].map((date) => anEvent({ title: 'Wigilia', date })),
+]
 
 const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => Promise<unknown>][] = [
   ['login', loggedOut, '/', (s) => s.getByRole('button', { name: 'Wyślij kod' }).click()],
@@ -34,13 +34,26 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
   ['link', loggedOut, '/login/link#good-token', async () => {}],
   ['consent', consentNeeded, '/', (s) => s.getByRole('button', { name: 'Dalej' }).click()],
   ['family', familyNeeded, '/', (s) => s.getByRole('button', { name: 'Załóż rodzinę' }).click()],
-  ['calendar', longName, '/', (s) => expect.element(s.getByRole('listitem').first()).toBeVisible()],
+  ['calendar', bigFamily, '/', (s) => expect.element(s.getByRole('listitem').first()).toBeVisible()],
+  [
+    'members',
+    bigFamily,
+    '/',
+    async (s) => {
+      await s.getByRole('button', { name: 'Członkowie rodziny' }).click()
+      await s.getByRole('button', { name: /^Zmień imię: Konst/ }).click()
+      await s.getByLabelText('Imię', { exact: true }).fill('')
+      await s.getByRole('button', { name: 'Zapisz' }).click()
+      await expect.element(s.getByText('Wpisz imię.')).toBeVisible()
+    },
+  ],
   [
     'new event',
-    ready,
+    bigFamily,
     '/',
     async (s) => {
       await s.getByRole('button', { name: 'Dodaj' }).click()
+      await s.getByRole('button', { name: /^Konst/ }).click()
       await s.getByLabelText('Godzina').fill('10:00')
       await s.getByRole('button', { name: /^Dodaj miejsce/ }).click()
       await s.getByRole('button', { name: 'Zapisz' }).click()
@@ -80,7 +93,7 @@ test.for(cases)('%s fits a 360 px phone', async ([, me, path, reach, scale]) => 
 const grids = ['calendar', 'new event'].flatMap((where) => scales.map((scale) => [where, scale] as const))
 
 test.for(grids)('every month of the year fits in the %s at text size %f', async ([where, scale]) => {
-  startFakeApi(ready).events = events
+  startFakeApi(bigFamily).events = events
   document.documentElement.style.setProperty('--font-scale', String(scale))
   const screen = await openApp()
   if (where === 'new event') await screen.getByRole('button', { name: 'Dodaj' }).click()
@@ -103,6 +116,13 @@ function expectToFit(scale: number) {
   for (const hint of document.querySelectorAll('.time-cell span')) {
     const label = hint.parentElement!.querySelector('label')!
     expect(label.getBoundingClientRect().right, label.outerHTML).toBeLessThan(hint.getBoundingClientRect().left)
+  }
+  for (const dots of document.querySelectorAll('.days .dots')) {
+    const day = dots.parentElement!.getBoundingClientRect()
+    const { left, right, bottom } = dots.getBoundingClientRect()
+    expect(left).toBeGreaterThanOrEqual(day.left)
+    expect(right).toBeLessThanOrEqual(day.right)
+    expect(bottom).toBeLessThanOrEqual(day.bottom)
   }
   expect(parseFloat(getComputedStyle(document.documentElement).fontSize)).toBeCloseTo(16 * scale)
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)

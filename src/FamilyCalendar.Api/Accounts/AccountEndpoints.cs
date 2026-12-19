@@ -27,7 +27,7 @@ public static class AccountEndpoints
         DateTimeOffset? HealthDataConsentAt = null,
         IReadOnlyList<MyFamily>? Families = null);
 
-    private sealed record MyFamily(Guid Id, string Name, MyMember Member);
+    private sealed record MyFamily(Guid Id, string Name, MyMember Member, IReadOnlyList<VisibleMember> Members);
 
     private sealed record MyMember(Guid Id, string Name, MemberRole Role);
 
@@ -58,7 +58,15 @@ public static class AccountEndpoints
             .Where(m => m.AccountId == accountId)
             .OrderBy(m => m.Id)
             .Join(db.Families, m => m.FamilyId, f => f.Id,
-                (m, f) => new MyFamily(f.Id, f.Name, new MyMember(m.Id, m.Name, m.Role)))
+                (m, f) => new MyFamily(
+                    f.Id,
+                    f.Name,
+                    new MyMember(m.Id, m.Name, m.Role),
+                    db.Members
+                        .Where(other => other.FamilyId == f.Id)
+                        .OrderBy(other => other.Position)
+                        .Select(other => new VisibleMember { Id = other.Id, Name = other.Name, Position = other.Position })
+                        .ToList()))
             .ToListAsync(ct);
 
         return new Me(

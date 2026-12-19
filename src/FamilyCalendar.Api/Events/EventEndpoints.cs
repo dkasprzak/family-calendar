@@ -9,6 +9,7 @@ namespace FamilyCalendar.Api.Events;
 public static class EventEndpoints
 {
     /// <param name="Id">Chosen by the app, so that repeating a request whose answer got lost is harmless.</param>
+    /// <param name="Concerns">Ids of Members; none means the whole Family.</param>
     private sealed record CreateEventBody(
         Guid? Id,
         Guid? FamilyId,
@@ -17,7 +18,8 @@ public static class EventEndpoints
         TimeOnly? StartTime,
         TimeOnly? EndTime,
         string? Place,
-        string? Note);
+        string? Note,
+        IReadOnlyList<Guid>? Concerns);
 
     public static void MapEvents(this RouteGroupBuilder api)
     {
@@ -110,6 +112,15 @@ public static class EventEndpoints
             return Results.Problem(statusCode: StatusCodes.Status404NotFound);
         }
 
+        var concerned = (body.Concerns ?? []).Distinct().ToList();
+        if (await db.Members.CountAsync(m => m.FamilyId == author.FamilyId && concerned.Contains(m.Id), ct)
+            != concerned.Count)
+        {
+            // The same answer whether such a Member belongs to another Family or does not exist.
+            return Results.ValidationProblem(
+                new Dictionary<string, string[]> { ["concerns"] = ["Must be Members of the Family."] });
+        }
+
         var newEvent = new Event
         {
             Id = body.Id!.Value,
@@ -121,6 +132,15 @@ public static class EventEndpoints
             EndTime = body.EndTime,
             Place = place,
             Note = note,
+            Concerns =
+            [
+                .. concerned.Select(memberId => new Concern
+                {
+                    FamilyId = author.FamilyId,
+                    EventId = body.Id.Value,
+                    MemberId = memberId,
+                }),
+            ],
         };
         db.Events.Add(newEvent);
         try
@@ -131,6 +151,7 @@ public static class EventEndpoints
             { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             // An earlier attempt worked after all. Its Author may have corrected something before trying again.
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
             var updated = await db.Events
                 .Where(existing => existing.Id == newEvent.Id && existing.AuthorId == author.Id)
                 .ExecuteUpdateAsync(
@@ -146,6 +167,12 @@ public static class EventEndpoints
             {
                 return Results.Problem(statusCode: StatusCodes.Status409Conflict);
             }
+
+            await db.Concerns.Where(c => c.EventId == newEvent.Id).ExecuteDeleteAsync(ct);
+            db.ChangeTracker.Clear();
+            db.Concerns.AddRange(newEvent.Concerns);
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
 
         return Results.Created((string?)null, new { newEvent.Id });

@@ -2,6 +2,7 @@ import type { CalendarEvent } from '../api'
 import { Button } from '../ui/Button'
 import { dayNumber, dayTitle, monthOf, shortMonthName, yearOf, type Day } from './dates'
 import { whenAndWho } from './events'
+import { WhenAndWho } from './WhenAndWho'
 
 type Props = {
   events: CalendarEvent[]
@@ -32,7 +33,9 @@ export function LaterList({ events, today, onOpen, onMore, isLoadingMore }: Prop
               </span>
               <span className="what">
                 <span className="title">{event.title}</span>
-                <span className="soft">{whenAndWho(event)}</span>
+                <span className="soft">
+                  <WhenAndWho event={event} />
+                </span>
               </span>
             </button>
           </li>

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { anEvent, ready, startFakeApi } from './fakeApi'
+import { anEvent, familyOf, ready, startFakeApi } from './fakeApi'
 import { dayPlan as plan, openApp, type Screen } from './openApp'
 
 const save = (screen: Screen) => screen.getByRole('button', { name: 'Zapisz' })
@@ -36,6 +36,7 @@ test('a title and a day are enough, and the day of the new event opens', async (
       endTime: null,
       place: null,
       note: null,
+      concerns: [],
     },
   ])
 })
@@ -57,6 +58,34 @@ test('hours, place and note can be added', async () => {
   await expect.element(plan(screen).getByText('8:15–9:00, cała rodzina')).toBeVisible()
   await expect.element(plan(screen).getByText('ul. Lipowa 3')).toBeVisible()
   await expect.element(plan(screen).getByText('Wziąć okulary.')).toBeVisible()
+})
+
+test('an event can concern one person, several or the whole family', async () => {
+  const api = startFakeApi(familyOf('Krysia', 'Zosia', 'Antek'))
+  const screen = await openForm()
+  const who = screen.getByRole('group', { name: 'Kogo dotyczy?' })
+  const chip = (name: string) => who.getByRole('button', { name })
+  const chosen = who.getByRole('button', { pressed: true })
+  await expect.element(chosen).toHaveTextContent('Cała rodzina')
+
+  await chip('Antek').click()
+  await expect.element(chosen).toHaveTextContent('Antek')
+  await chip('Antek').click()
+  await expect.element(chosen).toHaveTextContent('Cała rodzina')
+  await chip('Antek').click()
+  await chip('Cała rodzina').click()
+  await expect.element(chosen).toHaveTextContent('Cała rodzina')
+
+  await chip('Antek').click()
+  await chip('Zosia').click()
+  await expect.element(chosen).toHaveLength(2)
+  await screen.getByLabelText('Nazwa').fill('Basen')
+  // What is shown right after saving must not depend on loading the calendar again.
+  api.failures['GET /api/events'] = 500
+  await save(screen).click()
+
+  await expect.element(plan(screen).getByText('Cały dzień, Zosia, Antek')).toBeVisible()
+  expect(api.eventRequests[0]!.concerns).toEqual(['m2', 'm3'])
 })
 
 test('a missing title is pointed out', async () => {

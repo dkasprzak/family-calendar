@@ -20,4 +20,7 @@ public sealed class Member
     public required string Name { get; set; }
 
     public required MemberRole Role { get; set; }
+
+    /// <summary>Place in the Family in the order of joining, from 0. Never changes: it decides the color.</summary>
+    public required int Position { get; init; }
 }

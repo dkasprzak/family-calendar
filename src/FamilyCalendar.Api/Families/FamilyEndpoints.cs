@@ -48,6 +48,7 @@ public static class FamilyEndpoints
             AccountId = accountId,
             Name = memberName,
             Role = MemberRole.Owner,
+            Position = 0,
         });
         try
         {

@@ -47,6 +47,26 @@ namespace FamilyCalendar.Api.Data.Migrations
                     b.ToTable("Accounts");
                 });
 
+            modelBuilder.Entity("FamilyCalendar.Api.Events.Concern", b =>
+                {
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("EventId", "MemberId");
+
+                    b.HasIndex("FamilyId", "EventId");
+
+                    b.HasIndex("FamilyId", "MemberId");
+
+                    b.ToTable("Concerns");
+                });
+
             modelBuilder.Entity("FamilyCalendar.Api.Events.Event", b =>
                 {
                     b.Property<Guid>("Id")
@@ -123,6 +143,9 @@ namespace FamilyCalendar.Api.Data.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -133,6 +156,9 @@ namespace FamilyCalendar.Api.Data.Migrations
                     b.HasIndex("AccountId");
 
                     b.HasIndex("FamilyId", "AccountId")
+                        .IsUnique();
+
+                    b.HasIndex("FamilyId", "Position")
                         .IsUnique();
 
                     b.ToTable("Members");
@@ -212,6 +238,25 @@ namespace FamilyCalendar.Api.Data.Migrations
                     b.ToTable("Sessions");
                 });
 
+            modelBuilder.Entity("FamilyCalendar.Api.Events.Concern", b =>
+                {
+                    b.HasOne("FamilyCalendar.Api.Events.Event", null)
+                        .WithMany("Concerns")
+                        .HasForeignKey("FamilyId", "EventId")
+                        .HasPrincipalKey("FamilyId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FamilyCalendar.Api.Families.Member", "Member")
+                        .WithMany()
+                        .HasForeignKey("FamilyId", "MemberId")
+                        .HasPrincipalKey("FamilyId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Member");
+                });
+
             modelBuilder.Entity("FamilyCalendar.Api.Events.Event", b =>
                 {
                     b.HasOne("FamilyCalendar.Api.Families.Member", null)
@@ -247,6 +292,11 @@ namespace FamilyCalendar.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("FamilyCalendar.Api.Events.Event", b =>
+                {
+                    b.Navigation("Concerns");
                 });
 #pragma warning restore 612, 618
         }

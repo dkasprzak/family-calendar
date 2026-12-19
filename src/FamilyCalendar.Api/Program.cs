@@ -54,6 +54,7 @@ var api = app.MapGroup("/api").RequireAuthorization();
 api.MapLogin();
 api.MapAccount();
 api.MapFamilies();
+api.MapMembers();
 api.MapEvents();
 app.MapCreateAccount();
 

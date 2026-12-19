@@ -207,6 +207,109 @@ public sealed class EventTests(PostgresServer postgres)
     }
 
     [Fact]
+    public async Task An_event_concerns_one_person_several_or_the_whole_family()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        var zosia = await device.AddMember(familyId, "Zosia");
+        var antek = await device.AddMember(familyId, "Antek");
+
+        await AddConcerning(device, familyId, "2027-01-01", [zosia]);
+        await AddConcerning(device, familyId, "2027-01-02", [antek, zosia, antek]);
+        await AddConcerning(device, familyId, "2027-01-03", []);
+        await Add(device, familyId, "Bez wskazania", "2027-01-04");
+
+        // In the order of the Family, not the one in which they were named.
+        Assert.Equal(["Zosia", "Zosia, Antek", "", ""], (await device.Events()).Select(ConcernedNames));
+        var concerned = (await device.Events())[0].GetProperty("concerns")[0];
+        Assert.Equal(zosia, concerned.GetProperty("id").GetGuid());
+        Assert.Equal("teal", concerned.GetProperty("color").GetString());
+    }
+
+    [Fact]
+    public async Task An_event_shows_the_current_name_of_the_person_it_concerns()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        var zosia = await device.AddMember(familyId, "Zosia");
+        await AddConcerning(device, familyId, "2027-01-01", [zosia]);
+
+        await device.Put($"/api/families/{familyId}/members/{zosia}", new { name = "Zofia" });
+
+        Assert.Equal("Zofia", ConcernedNames(Assert.Single(await device.Events())));
+    }
+
+    [Fact]
+    public async Task Trying_again_also_corrects_whom_the_event_concerns()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        var zosia = await device.AddMember(familyId, "Zosia");
+        var antek = await device.AddMember(familyId, "Antek");
+        var id = Guid.NewGuid();
+        Task<HttpResponseMessage> Save(Guid[] concerns) => device.Post(
+            "/api/events", new { id, familyId, title = "Basen", date = "2027-01-12", concerns });
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Save([zosia])));
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.Created, r.StatusCode));
+        Assert.Equal("Zosia", ConcernedNames(Assert.Single(await device.Events())));
+
+        await Save([antek]);
+        Assert.Equal("Antek", ConcernedNames(Assert.Single(await device.Events())));
+    }
+
+    [Fact]
+    public async Task An_event_cannot_concern_a_member_of_another_family()
+    {
+        await using var app = new TestApp(postgres);
+        var (krysia, jan) = (app.NewDevice(), app.NewDevice());
+        var zosia = await krysia.AddMember(await krysia.CreateFamily("krysia@example.com"), "Zosia");
+        var jansFamily = await jan.CreateFamily("jan@example.com", "Kowalscy");
+        var ola = await jan.AddMember(jansFamily, "Ola");
+        var id = Guid.NewGuid();
+        await jan.Post("/api/events", new { id, familyId = jansFamily, title = "Basen", date = "2027-01-12" });
+
+        var answers = new List<string>();
+        // A new event and one being saved again, with a person who exists elsewhere or nowhere.
+        foreach (var eventId in (Guid[])[Guid.NewGuid(), id])
+        {
+            foreach (var stranger in (Guid[])[zosia, Guid.NewGuid()])
+            {
+                var response = await jan.Post("/api/events", new
+                {
+                    id = eventId, familyId = jansFamily, title = "Kino", date = "2027-01-12",
+                    concerns = (Guid[])[ola, stranger],
+                });
+                Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+                var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+                answers.Add(JsonDocument.Parse(body).RootElement.GetProperty("errors").GetRawText());
+            }
+        }
+
+        // Nothing tells the stranger's id from one that does not exist.
+        Assert.Contains("concerns", Assert.Single(answers.Distinct()));
+        Assert.Equal(["Basen"], await jan.EventTitles());
+        Assert.Empty(await krysia.Events());
+    }
+
+    [Fact]
+    public async Task One_family_does_not_see_whom_the_events_of_another_concern()
+    {
+        await using var app = new TestApp(postgres);
+        var (krysia, jan) = (app.NewDevice(), app.NewDevice());
+        var krysiasFamily = await krysia.CreateFamily("krysia@example.com");
+        await AddConcerning(krysia, krysiasFamily, "2027-01-12", [await krysia.AddMember(krysiasFamily, "Zosia")]);
+        var jansFamily = await jan.CreateFamily("jan@example.com", "Kowalscy");
+        await AddConcerning(jan, jansFamily, "2027-01-12", [await jan.AddMember(jansFamily, "Ola")]);
+
+        Assert.Equal("Zosia", ConcernedNames(Assert.Single(await krysia.Events())));
+        Assert.Equal("Ola", ConcernedNames(Assert.Single(await jan.Events())));
+    }
+
+    [Fact]
     public async Task Events_need_an_account()
     {
         await using var app = new TestApp(postgres);
@@ -219,6 +322,16 @@ public sealed class EventTests(PostgresServer postgres)
         Assert.Equal(HttpStatusCode.Unauthorized, (await loggedOut.Post("/api/events", newEvent)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await withoutConsent.Get("/api/events")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await withoutConsent.Post("/api/events", newEvent)).StatusCode);
+    }
+
+    private static string ConcernedNames(JsonElement calendarEvent) => string.Join(
+        ", ", calendarEvent.GetProperty("concerns").EnumerateArray().Select(m => m.GetProperty("name").GetString()));
+
+    private static async Task AddConcerning(TestDevice device, Guid familyId, string date, Guid[] concerns)
+    {
+        var response = await device.Post(
+            "/api/events", new { id = Guid.NewGuid(), familyId, title = "Basen", date, concerns });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     private static async Task Add(

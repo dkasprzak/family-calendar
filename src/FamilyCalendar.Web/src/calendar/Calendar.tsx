@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { MyFamily } from '../api'
 import { LogOutButton } from '../LogOutButton'
+import { Button } from '../ui/Button'
 import { monthOf, type Day, type Month } from './dates'
 import { DayPlan } from './DayPlan'
 import { anyEventQuery, laterEventsQuery, monthEventsQuery } from './events'
@@ -25,9 +26,11 @@ type Props = {
   onView: (day: Day, month?: Month) => void
   onToday: (() => void) | undefined
   onAdd: () => void
+  /** Missing for somebody who may not manage the Members. */
+  onMembers: (() => void) | undefined
 }
 
-export function Calendar({ families, day, month, today, justSaved, onView, onToday, onAdd }: Props) {
+export function Calendar({ families, day, month, today, justSaved, onView, onToday, onAdd, onMembers }: Props) {
   const [unfolded, setUnfolded] = useState({ day, count: laterCount })
   const count = unfolded.day === day ? unfolded.count : laterCount
 
@@ -48,6 +51,7 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
         heading="h1"
         month={month}
         events={grid.data}
+        families={families}
         selected={day}
         today={today}
         onMonth={(other) => onView(day, other)}
@@ -78,6 +82,11 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
       )}
       <footer>
         <h2>{families.map((family) => family.name).join(', ')}</h2>
+        {onMembers && (
+          <Button kind="text" onClick={onMembers}>
+            Członkowie rodziny
+          </Button>
+        )}
         <LogOutButton />
       </footer>
       <button type="button" className="add" onClick={onAdd}>

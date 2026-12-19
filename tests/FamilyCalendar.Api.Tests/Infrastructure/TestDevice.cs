@@ -11,6 +11,9 @@ public sealed class TestDevice(TestApp app, HttpClient http)
     public Task<HttpResponseMessage> Post(string url, object? body = null) =>
         http.PostAsJsonAsync(url, body ?? new { }, TestContext.Current.CancellationToken);
 
+    public Task<HttpResponseMessage> Put(string url, object body) =>
+        http.PutAsJsonAsync(url, body, TestContext.Current.CancellationToken);
+
     public Task<HttpResponseMessage> Get(string url) => http.GetAsync(url, TestContext.Current.CancellationToken);
 
     public async Task<JsonElement> Me() =>
@@ -53,6 +56,25 @@ public sealed class TestDevice(TestApp app, HttpClient http)
         var response = await Post("/api/families", new { id, name, memberName = "Ja" });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return id;
+    }
+
+    /// <summary>Adds a Member without an Account; returns their id.</summary>
+    public async Task<Guid> AddMember(Guid familyId, string name)
+    {
+        var id = Guid.NewGuid();
+        var response = await Post($"/api/families/{familyId}/members", new { id, name });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return id;
+    }
+
+    public async Task<IReadOnlyList<string?>> MemberNames() => await OfMembers("name");
+
+    public async Task<IReadOnlyList<string?>> MemberColors() => await OfMembers("color");
+
+    private async Task<IReadOnlyList<string?>> OfMembers(string property)
+    {
+        var family = Assert.Single((await Me()).GetProperty("families").EnumerateArray());
+        return [.. family.GetProperty("members").EnumerateArray().Select(m => m.GetProperty(property).GetString())];
     }
 
     public async Task<IReadOnlyList<JsonElement>> Events(string query = "")

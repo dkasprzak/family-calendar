@@ -1,17 +1,35 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupWorker } from 'msw/browser'
-import type { CalendarEvent, FamilyNeeded, Me, Ready } from '../src/api'
+import type { CalendarEvent, FamilyNeeded, Me, Person, Ready } from '../src/api'
 
 export const worker = setupWorker()
 
 export const loggedOut: Me = { status: 'loggedOut' }
 export const consentNeeded: Me = { status: 'consentNeeded', email: 'krysia@example.com' }
 export const familyNeeded: FamilyNeeded = { status: 'familyNeeded', email: 'krysia@example.com', families: [] }
-export const ready: Ready = {
+/** In the order the API hands them out. */
+const colors = ['raspberry', 'teal', 'rust', 'green', 'violet', 'magenta', 'olive', 'brown'] as const
+
+const person = (name: string, position: number): Person => ({
+  id: `m${position + 1}`,
+  name,
+  color: colors[position % colors.length]!,
+})
+
+/** Somebody who sees the Calendar of a Family with these people, themselves first. */
+export const familyOf = (...names: [string, ...string[]]): Ready => ({
   status: 'ready',
   email: 'krysia@example.com',
-  families: [{ id: 'f1', name: 'Nowakowie', member: { id: 'm1', name: 'Krysia', role: 'owner' } }],
-}
+  families: [
+    {
+      id: 'f1',
+      name: 'Nowakowie',
+      member: { id: 'm1', name: names[0], role: 'owner' },
+      members: names.map(person),
+    },
+  ],
+})
+export const ready = familyOf('Krysia')
 
 let lastEventId = 0
 
@@ -22,6 +40,7 @@ export const anEvent = (event: Partial<CalendarEvent> & { title: string; date: s
   endTime: null,
   place: null,
   note: null,
+  concerns: [],
   ...event,
 })
 
@@ -38,6 +57,8 @@ export function startFakeApi(initial: Me) {
     events: [] as CalendarEvent[],
     /** The body of every request to create an Event, failed ones included. */
     eventRequests: [] as Record<string, unknown>[],
+    /** The body of every request to add a Member, failed ones included. */
+    memberRequests: [] as Record<string, unknown>[],
     /** Replace to make an endpoint fail with this status. */
     failures: {} as Partial<Record<string, number>>,
     /** Set to a promise to keep requests about Events waiting for it. */
@@ -58,6 +79,10 @@ export function startFakeApi(initial: Me) {
       const failure = state.failures[path]
       return failure ? problem(failure) : handle(body)
     })
+  const members = () => (me.status === 'ready' ? me.families[0].members : [])
+  const setMembers = (changed: Person[]) => {
+    if (me.status === 'ready') me = { ...me, families: [{ ...me.families[0], members: changed }] }
+  }
   const noContent = () => new HttpResponse(null, { status: 204 })
   const problem = (status: number) => HttpResponse.json({ status }, { status })
 
@@ -94,6 +119,7 @@ export function startFakeApi(initial: Me) {
             id: 'f1',
             name: String(body.name),
             member: { id: 'm1', name: String(body.memberName), role: 'owner' },
+            members: [person(String(body.memberName), 0)],
           },
         ],
       }
@@ -114,9 +140,32 @@ export function startFakeApi(initial: Me) {
     }),
     post('/api/events', (body) => {
       const time = (value: unknown) => (value ? `${String(value)}:00` : null)
-      const event = { ...body, startTime: time(body.startTime), endTime: time(body.endTime) } as CalendarEvent
+      const event = {
+        ...body,
+        startTime: time(body.startTime),
+        endTime: time(body.endTime),
+        concerns: members().filter(({ id }) => (body.concerns as string[]).includes(id)),
+      } as CalendarEvent
       state.events = [...state.events.filter(({ id }) => id !== event.id), event]
       return HttpResponse.json({ id: event.id }, { status: 201 })
+    }),
+    http.post('/api/families/f1/members', async ({ request }) => {
+      const body = (await request.json()) as { id: string; name: string }
+      state.memberRequests.push(body)
+      const failure = state.failures['/api/families/f1/members']
+      if (failure) return problem(failure)
+      const added = { ...person(body.name, members().length), id: body.id }
+      setMembers([...members(), added])
+      return HttpResponse.json(added, { status: 201 })
+    }),
+    http.put('/api/families/f1/members/:id', async ({ request, params }) => {
+      const failure = state.failures['/api/families/f1/members']
+      if (failure) return problem(failure)
+      const { name } = (await request.json()) as { name: string }
+      const renamed = (member: Person) => (member.id === params.id ? { ...member, name } : member)
+      setMembers(members().map(renamed))
+      state.events = state.events.map((event) => ({ ...event, concerns: event.concerns.map(renamed) }))
+      return noContent()
     }),
     post('/api/logout', () => {
       me = loggedOut

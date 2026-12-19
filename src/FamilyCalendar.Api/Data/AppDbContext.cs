@@ -18,6 +18,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     /// <summary>For writing. To show Events, read <see cref="EventVisibility.EventsVisibleTo"/>.</summary>
     public DbSet<Event> Events => Set<Event>();
 
+    public DbSet<Concern> Concerns => Set<Concern>();
+
     public DbSet<LoginRequest> LoginRequests => Set<LoginRequest>();
 
     public DbSet<Session> Sessions => Set<Session>();
@@ -39,6 +41,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             member.HasOne<Family>().WithMany().HasForeignKey(m => m.FamilyId).OnDelete(DeleteBehavior.Cascade);
             member.HasOne<Account>().WithMany().HasForeignKey(m => m.AccountId).OnDelete(DeleteBehavior.SetNull);
             member.HasIndex(m => new { m.FamilyId, m.AccountId }).IsUnique();
+            member.HasIndex(m => new { m.FamilyId, m.Position }).IsUnique();
         });
 
         model.Entity<Event>(calendarEvent =>
@@ -49,6 +52,20 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             calendarEvent.HasOne<Family>().WithMany().HasForeignKey(e => e.FamilyId).OnDelete(DeleteBehavior.Cascade);
             calendarEvent.HasOne<Member>().WithMany().HasForeignKey(e => e.AuthorId).OnDelete(DeleteBehavior.NoAction);
             calendarEvent.HasIndex(e => new { e.FamilyId, e.Date });
+        });
+
+        model.Entity<Concern>(concern =>
+        {
+            concern.HasKey(c => new { c.EventId, c.MemberId });
+            concern.HasOne<Event>().WithMany(e => e.Concerns)
+                .HasForeignKey(c => new { c.FamilyId, c.EventId })
+                .HasPrincipalKey(e => new { e.FamilyId, e.Id })
+                .OnDelete(DeleteBehavior.Cascade);
+            // Deleting a Member must not quietly turn their Events into ones of the whole Family.
+            concern.HasOne(c => c.Member).WithMany()
+                .HasForeignKey(c => new { c.FamilyId, c.MemberId })
+                .HasPrincipalKey(m => new { m.FamilyId, m.Id })
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         model.Entity<LoginRequest>(login =>

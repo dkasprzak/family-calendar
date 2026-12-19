@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions, type QueryClient } from '@tanstack/react-query'
-import { api, type CalendarEvent } from '../api'
+import { api, type CalendarEvent, type MyFamily, type Person } from '../api'
 import { addDays, firstDay, lastDay, monthOf, type Day, type Month } from './dates'
 
 const allEvents = ['events']
@@ -32,8 +32,10 @@ export function rememberSavedEvent(client: QueryClient, saved: CalendarEvent) {
     events && [...events.filter(({ id }) => id !== saved.id), saved].sort((a, b) => order(a).localeCompare(order(b))),
   )
   client.setQueryData(anyEventQuery.queryKey, [saved])
-  void client.invalidateQueries({ queryKey: allEvents })
+  refreshEvents(client)
 }
+
+export const refreshEvents = (client: QueryClient) => void client.invalidateQueries({ queryKey: allEvents })
 
 /** Call when somebody logs out: the next person on this device may belong to another Family. */
 export const forgetEvents = (client: QueryClient) => client.removeQueries({ queryKey: allEvents })
@@ -44,5 +46,24 @@ const hour = (time: string) => time.slice(0, 5).replace(/^0/, '')
 export const hours = ({ startTime, endTime }: CalendarEvent) =>
   startTime && (endTime ? `${hour(startTime)}–${hour(endTime)}` : hour(startTime))
 
-/** "8:15–9:00, cała rodzina"; an event that names nobody concerns the whole Family. */
-export const whenAndWho = (event: CalendarEvent) => `${hours(event) ?? 'Cały dzień'}, cała rodzina`
+export const hoursOrAllDay = (event: CalendarEvent) => hours(event) ?? 'Cały dzień'
+
+export const wholeFamily = 'cała rodzina'
+
+/** "8:15–9:00, Zosia, Antek"; an event that names nobody concerns the whole Family. */
+export const whenAndWho = (event: CalendarEvent) =>
+  [hoursOrAllDay(event), ...(event.concerns.length > 0 ? event.concerns.map(({ name }) => name) : [wholeFamily])].join(', ')
+
+/** Everybody whom any of the events concerns, each person once and always in the same order. */
+export function busyPeople(events: CalendarEvent[], families: MyFamily[]): Person[] {
+  const everybody = families.flatMap(({ members }) => members)
+  const busy = events.flatMap(({ familyId, concerns }) =>
+    concerns.length > 0 ? concerns : (families.find(({ id }) => id === familyId)?.members ?? []),
+  )
+  const isBusy = new Set(busy.map(({ id }) => id))
+  // Somebody added on another device a moment ago may be known only from the event.
+  const strangers = busy.filter(({ id }, index) =>
+    everybody.every((member) => member.id !== id) && busy.findIndex((other) => other.id === id) === index,
+  )
+  return [...everybody.filter(({ id }) => isBusy.has(id)), ...strangers]
+}

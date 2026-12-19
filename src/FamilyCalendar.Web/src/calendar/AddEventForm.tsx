@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { api } from '../api'
+import { api, type MyFamily } from '../api'
 import { explain } from '../messages'
 import { newId } from '../newId'
 import { Button } from '../ui/Button'
 import { Cells, LongTextCell, TextCell, TimeCell } from '../ui/Cells'
 import { Form, FormError } from '../ui/Form'
+import { ConcernsField } from './ConcernsField'
 import { dayTitle, monthOf, type Day } from './dates'
 import { monthEventsQuery, rememberSavedEvent } from './events'
 import { Icon } from './Icon'
@@ -13,7 +14,7 @@ import { LoadError } from './LoadError'
 import { MonthGrid } from './MonthGrid'
 
 type Props = {
-  familyId: string
+  family: MyFamily
   initialDay: Day
   today: Day
   onCancel: () => void
@@ -22,11 +23,12 @@ type Props = {
 
 type Errors = { title?: string; startTime?: string; endTime?: string }
 
-export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }: Props) {
+export function AddEventForm({ family, initialDay, today, onCancel, onSaved }: Props) {
   const client = useQueryClient()
   // The same id in every attempt: the first one may have worked even though its answer got lost.
   const [id] = useState(newId)
   const [title, setTitle] = useState('')
+  const [concerned, setConcerned] = useState<string[]>([])
   const [chosenDay, setChosenDay] = useState(initialDay)
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
@@ -65,7 +67,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
     create.mutate(
       {
         id,
-        familyId,
+        familyId: family.id,
         title: title.trim(),
         date,
         startTime: startTime || null,
@@ -73,6 +75,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
         endTime: (startTime && endTime) || null,
         place: place.trim() || null,
         note: note.trim() || null,
+        concerns: family.members.filter((member) => concerned.includes(member.id)),
       },
       // Not called once the form is closed, so cancelling meanwhile leads nowhere.
       { onSuccess: () => onSaved(date) },
@@ -107,6 +110,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
             onChange={setTitle}
           />
         </Cells>
+        <ConcernsField members={family.members} value={concerned} onChange={setConcerned} />
         <div role="group" aria-label="Data">
           <p className="chosen-day" aria-live="polite">
             {dayTitle(date, today)}
@@ -116,6 +120,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
             futureOnly
             month={month}
             events={busyDays.data}
+            families={[family]}
             selected={date}
             today={today}
             onMonth={setViewedMonth}

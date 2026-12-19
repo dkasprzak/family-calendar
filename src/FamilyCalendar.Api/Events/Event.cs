@@ -29,4 +29,6 @@ public sealed class Event
     public string? Place { get; set; }
 
     public string? Note { get; set; }
+
+    public List<Concern> Concerns { get; init; } = [];
 }

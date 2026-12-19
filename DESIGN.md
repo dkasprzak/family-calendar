@@ -20,6 +20,9 @@ colors:
   member-rust: "#984a00"
   member-green: "#1c7c42"
   member-violet: "#6b3fa0"
+  member-magenta: "#a626a4"
+  member-olive: "#6b6600"
+  member-brown: "#5c3317"
 typography:
   answer:
     fontFamily: "'Roboto Variable', sans-serif"
@@ -184,7 +187,7 @@ The surface is white, with cool grey blocks, near-black ink and one blue. It fai
 
 ## Colors
 
-White and cool greys, one working blue, and a small set of deep, evenly weighted hues that stand for people.
+White and cool greys, one working blue, and a small set of deep hues that stand for people.
 
 ### Primary
 - **App Blue** (`blue`): the selected day, "Dodaj", "Zapisz", focus rings, the caret and native control accents.
@@ -194,7 +197,9 @@ White and cool greys, one working blue, and a small set of deep, evenly weighted
 
 ### Secondary: Members
 Each Member has one color, used for their dot and for their chip when selected. White text on every one of these passes 5:1, and each passes 4.5:1 on the grey fill.
-- **Raspberry** (`member-raspberry`), **Teal** (`member-teal`), **Rust** (`member-rust`), **Green** (`member-green`), **Violet** (`member-violet`).
+- **Raspberry** (`member-raspberry`), **Teal** (`member-teal`), **Rust** (`member-rust`), **Green** (`member-green`), **Violet** (`member-violet`), **Magenta** (`member-magenta`), **Olive** (`member-olive`), **Brown** (`member-brown`).
+
+A Family hands the colors out in this order, as people are added, and a Member keeps theirs for good. From the ninth person on the colors repeat from Raspberry: more hues could no longer be told apart at the size of a dot, and the name beside the dot always says who it is. New colors go at the end of the list, so that nobody's color changes.
 
 Dots follow one fixed Member order in every cell, so a person keeps the same relative place.
 
@@ -243,7 +248,7 @@ Dates, times and grid numerals use tabular figures. Times are written without a 
 
 **Canvas.** A single column for phones from 360 to 430px wide. There are no breakpoints; a wider layout has not been designed.
 
-**Main screen, top to bottom.** The sticky search bar; the month header and grid; the selected day with its events; "Potem", the next events after that day; the family's name with "Wyloguj się"; and "Dodaj", sticky at the bottom right. While a search is active, its results replace everything between the search bar and "Dodaj".
+**Main screen, top to bottom.** The sticky search bar; the month header and grid; the selected day with its events; "Potem", the next events after that day; the family's name with "Członkowie rodziny" and "Wyloguj się"; and "Dodaj", sticky at the bottom right. While a search is active, its results replace everything between the search bar and "Dodaj".
 
 **Spacing.** The page margin is 1rem; the month grid uses 0.625rem, at most 10px, so that seven columns keep 48px targets at 360px. Blocks sit 0.5rem apart, "Potem" starts 1.5rem below the day plan, and form fields are 1.25rem apart.
 
@@ -293,8 +298,7 @@ The familiar month, used both to browse and to pick a date in the form.
 - **Day states:** default ink; past grey; today in deep blue on a tint circle; selected in white on a blue circle, which also wins over today; hover on a grey circle.
 - **Dots:** one per Member with something that day, 2px apart. A whole-family event shows every Member's dot. A shared event from another family adds a hollow ink ring; a Cancelled Event adds one grey dot in place of its Members' dots.
 - **Multi-day events:** one continuous bar across the days they cover, never repeated dots (decided after the prototype, which still repeats dots).
-- **Before events say whom they concern:** one Soft Ink dot marks a day with any event. Member dots replace it.
-- **Limit:** at most four dots under a date; the rest become a count, for example "+2" (decided after the prototype).
+- **Limit:** at most four dots under a date; the rest become a count, for example "+2" (decided after the prototype). The count is Soft Ink, weight 500, at most 12px; beside it the dots are 6px and 1px apart, so that full days next to each other stay separate at 360px.
 - **In the form:** the same grid with the same dots, so free days are visible. Past days are disabled and the button for the previous month is hidden in the current month.
 
 ### Event Blocks
@@ -310,7 +314,10 @@ Grey rounded blocks, one per event, stacked 0.5rem apart.
 Up to six next events after the selected day, as rows without a background: a large day numeral over a short month name, then the title and a soft line with time and people. Tapping a row opens that day. "Pokaż więcej" unfolds the list when there is more. Dates outside the current year show the year, here and in the day's heading.
 
 ### Member Chips
-Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto new lines. Selected: the chip fills with the Member's color, text turns white, and a check replaces the dot. "Cała rodzina" comes first, is the default, and fills with ink.
+Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto new lines. Selected: the chip fills with the Member's color, text turns white, and a check replaces the dot. "Cała rodzina" comes first with a people icon, is the default, and fills with ink. Choosing a person clears it; clearing the last person brings it back. Check, icon and dot take the same space, so that chips never move under the finger. In the form they stand between the name and the date.
+
+### Members Screen
+"Członkowie rodziny" opens from the bottom of the main screen, for an Owner only. "Wróć" at the top left; one row per person with dot, name and "Zmień imię", which turns the row into a field with "Zapisz" and "Anuluj"; below, "Nowa osoba" asks for nothing but a name.
 
 ### Form Fields
 **New event:** grey blocks (Fill, rounded 0.75rem) whose rows are fields, split by a thin white line. The whole row is the target. Labels never disappear, and nothing that looks like a value is a label.
@@ -326,7 +333,6 @@ Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto 
 
 ### Open, Not Decided
 Do not treat today's behavior here as a rule.
-- **More than five Members.** Only five Member colors exist. Dots are capped at four plus a count, so the grid holds; how further Members get distinguishable colors is undecided.
 - **Multi-day bar.** Its color when an event concerns several Members is undecided; neutral is proposed.
 - **Not designed yet:** the save confirmation, the text size setting, event editing and cancelling, a dark theme, and wide screens.
 

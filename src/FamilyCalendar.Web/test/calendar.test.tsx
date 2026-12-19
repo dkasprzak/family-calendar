@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
-import { anEvent, loggedOut, ready, startFakeApi } from './fakeApi'
-import { dayPlan as plan, openApp, type Screen } from './openApp'
+import type { CalendarEvent, Ready } from '../src/api'
+import { anEvent, familyOf, loggedOut, ready, startFakeApi } from './fakeApi'
+import { dayPlan as plan, dotColors, openApp, type Screen } from './openApp'
 
 const later = (screen: Screen) => screen.getByRole('region', { name: 'Potem' })
 const month = (screen: Screen, name: string) => screen.getByRole('heading', { name, exact: true })
@@ -77,6 +78,66 @@ test('a day in the grid says its date and events, and shows them after a tap', a
   await expect.element(plan(screen).getByText('Basen')).toBeVisible()
   await today(screen).click()
   await expect.element(plan(screen).getByRole('heading', { name: /18 grudnia dziś/ })).toBeVisible()
+})
+
+const people = (family: Ready, ...names: string[]): CalendarEvent['concerns'] =>
+  family.families[0].members.filter(({ name }) => names.includes(name))
+
+const raspberry = 'rgb(184, 36, 90)'
+const teal = 'rgb(0, 121, 140)'
+const rust = 'rgb(152, 74, 0)'
+const green = 'rgb(28, 124, 66)'
+
+test('the plan and "Potem" name the people an event concerns, next to their colors', async () => {
+  const family = familyOf('Krysia', 'Zosia', 'Antek')
+  const api = startFakeApi(family)
+  api.events = [
+    anEvent({ title: 'Basen', date: '2026-12-18', startTime: '17:00:00', concerns: people(family, 'Zosia', 'Antek') }),
+    anEvent({ title: 'Okulista', date: '2027-01-12', concerns: people(family, 'Krysia') }),
+    anEvent({ title: 'Wigilia', date: '2026-12-24' }),
+  ]
+  const screen = await openApp()
+
+  const basen = plan(screen).getByText('17:00, Zosia, Antek')
+  await expect.element(basen).toBeVisible()
+  expect(dotColors(basen)).toEqual([teal, rust])
+  const okulista = later(screen).getByRole('button', { name: 'Wtorek, 12 stycznia 2027: Okulista. Cały dzień, Krysia' })
+  await expect.element(okulista.getByText('Cały dzień, Krysia', { exact: true })).toBeVisible()
+  expect(dotColors(okulista)).toEqual([raspberry])
+  expect(dotColors(later(screen).getByText('Cały dzień, cała rodzina'))).toEqual([])
+})
+
+test('dots under a date show who is busy, each person once and always in the same order', async () => {
+  const family = familyOf('Krysia', 'Zosia', 'Antek')
+  const api = startFakeApi(family)
+  api.events = [
+    anEvent({ title: 'Kino', date: '2026-12-21', startTime: '10:00:00', concerns: people(family, 'Antek') }),
+    anEvent({ title: 'Basen', date: '2026-12-21', startTime: '17:00:00', concerns: people(family, 'Zosia', 'Antek') }),
+    anEvent({ title: 'Wigilia', date: '2026-12-24' }),
+  ]
+  const screen = await openApp()
+  await expect.element(day(screen, /^czwartek, 24 grudnia: Wigilia/)).toBeVisible()
+
+  expect(dotColors(day(screen, /^poniedziałek, 21 grudnia/))).toEqual([teal, rust])
+  expect(dotColors(day(screen, /^czwartek, 24 grudnia/))).toEqual([raspberry, teal, rust])
+  expect(dotColors(day(screen, /^piątek, 25 grudnia/))).toEqual([])
+})
+
+test('at most four dots fit under a date and the rest is a number', async () => {
+  const family = familyOf('Krysia', 'Zosia', 'Antek', 'Marek', 'Ola', 'Babcia')
+  const api = startFakeApi(family)
+  api.events = [
+    anEvent({ title: 'Kino', date: '2026-12-21', concerns: people(family, 'Krysia', 'Zosia', 'Antek', 'Marek') }),
+    anEvent({ title: 'Wigilia', date: '2026-12-24' }),
+  ]
+  const screen = await openApp()
+  await expect.element(day(screen, /^czwartek, 24 grudnia: Wigilia/)).toBeVisible()
+
+  for (const name of [/^poniedziałek, 21 grudnia/, /^czwartek, 24 grudnia/]) {
+    expect(dotColors(day(screen, name))).toEqual([raspberry, teal, rust, green])
+  }
+  await expect.element(day(screen, /^czwartek, 24 grudnia/).getByText('+2')).toBeVisible()
+  await expect.element(day(screen, /^poniedziałek, 21 grudnia/).getByText(/\+/)).not.toBeInTheDocument()
 })
 
 test('the month changes with labelled buttons, and "Dziś" leads back', async () => {

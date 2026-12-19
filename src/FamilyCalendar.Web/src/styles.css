@@ -12,6 +12,14 @@
   --blue-tint: #e1eafe;
   --blue-selection: #c9dafd;
   --red: #b3261e;
+  --member-raspberry: #b8245a;
+  --member-teal: #00798c;
+  --member-rust: #984a00;
+  --member-green: #1c7c42;
+  --member-violet: #6b3fa0;
+  --member-magenta: #a626a4;
+  --member-olive: #6b6600;
+  --member-brown: #5c3317;
   --target: max(3rem, 48px);
   accent-color: var(--blue);
 }
@@ -80,6 +88,24 @@ ul {
 .soft {
   color: var(--soft);
   font-weight: 400;
+}
+
+/* Every color here is a person (DESIGN.md). */
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--person);
+}
+
+/* A name never breaks from its dot. */
+.person {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3125rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .icon {
@@ -328,12 +354,35 @@ form {
     color 0.15s;
 }
 
-/* Neutral until events say whom they concern: every other color is a person. */
+.days .dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: min(max(0.375rem, 6px), 7px);
+}
+
 .days .dot {
   width: min(max(0.375rem, 6px), 7px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--soft);
+  height: min(max(0.375rem, 6px), 7px);
+}
+
+/* Four dots and a number only just fit in a column at 360 px, and must stay apart from those of the next day. */
+.days .dots:has(.rest) {
+  gap: 1px;
+}
+
+.days .dots:has(.rest) .dot {
+  width: 6px;
+  height: 6px;
+}
+
+.days .rest {
+  color: var(--soft);
+  font-size: min(0.75rem, 12px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .days button:is(.past, :disabled) {
@@ -454,7 +503,7 @@ form {
 }
 
 .later .date span,
-.later .what span {
+.later .what > span {
   display: block;
 }
 
@@ -491,6 +540,7 @@ form {
 
 /* Lines the text of the buttons up with the text around them. */
 .later > .button-text,
+.form-actions .button-text,
 .load-error .button-text,
 .calendar footer .button-text,
 .form-bar .button-text {
@@ -566,6 +616,99 @@ form {
   align-self: flex-start;
   gap: 0.5rem;
   margin-left: -0.75rem;
+}
+
+.concerns {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.concerns > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.concerns button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: var(--target);
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 1.75rem;
+  background: var(--fill);
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+.concerns [aria-pressed='true'] {
+  background: var(--person, var(--ink));
+  color: var(--ground);
+}
+
+.concerns button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* A check takes exactly the place of a dot, so that the chips stay put when tapped. */
+.concerns .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.concerns .dot {
+  margin: 0 0.25rem;
+}
+
+.members {
+  gap: 1rem;
+  padding-top: 0;
+}
+
+.members .form-bar {
+  margin-bottom: -1rem;
+}
+
+.members section {
+  margin-top: 0.5rem;
+}
+
+.members form {
+  gap: 0.75rem;
+}
+
+.members li form {
+  margin-bottom: 0.75rem;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--target);
+}
+
+.member .person {
+  min-width: 0;
+  font-size: 1.125rem;
+}
+
+.member .button-text {
+  flex: none;
+  margin-right: -0.75rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
 }
 
 .hours:focus {

@@ -1,7 +1,17 @@
+/** A Member as the rest of their Family sees them; DESIGN.md says how the colors look. */
+export type Person = {
+  id: string
+  name: string
+  color: 'raspberry' | 'teal' | 'rust' | 'green' | 'violet' | 'magenta' | 'olive' | 'brown'
+}
+
 export type MyFamily = {
   id: string
   name: string
+  /** Who I am in this Family. */
   member: { id: string; name: string; role: 'owner' | 'member' }
+  /** Everybody, me included, always in the same order. */
+  members: Person[]
 }
 
 export type FamilyNeeded = { status: 'familyNeeded'; email: string; families: [] }
@@ -18,6 +28,8 @@ export type CalendarEvent = {
   endTime: string | null
   place: string | null
   note: string | null
+  /** In the order of the Family; empty means the whole of it. */
+  concerns: Person[]
 }
 
 /** Who is using this device and what they still have to do before the Calendar. */
@@ -39,12 +51,13 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
   return response
 }
 
-const post = (path: string, body: object = {}) =>
+const sendBody = (method: string, path: string, body: object) =>
   send(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
+const post = (path: string, body: object = {}) => sendBody('POST', path, body)
 
 export const api = {
   me: async (): Promise<Me> => (await send('/api/me')).json(),
@@ -55,11 +68,16 @@ export const api = {
   createAccount: (confirmations: { isAtLeast16: boolean; consentsToHealthData: boolean }) =>
     post('/api/account', confirmations),
   createFamily: (family: { id: string; name: string; memberName: string }) => post('/api/families', family),
+  addMember: async (familyId: string, member: { id: string; name: string }): Promise<Person> =>
+    (await post(`/api/families/${familyId}/members`, member)).json(),
+  renameMember: (familyId: string, { id, name }: { id: string; name: string }) =>
+    sendBody('PUT', `/api/families/${familyId}/members/${id}`, { name }),
   /** In the order they happen. */
   events: async (query: { from?: string; to?: string; take?: number }): Promise<CalendarEvent[]> => {
     const params = new URLSearchParams(Object.entries(query).map(([name, value]) => [name, String(value)]))
     return (await send(`/api/events?${params}`)).json()
   },
-  createEvent: (event: CalendarEvent) => post('/api/events', event),
+  createEvent: (event: CalendarEvent) =>
+    post('/api/events', { ...event, concerns: event.concerns.map(({ id }) => id) }),
   logOut: () => post('/api/logout'),
 }

@@ -1,4 +1,5 @@
 using FamilyCalendar.Api.Data;
+using FamilyCalendar.Api.Families;
 
 namespace FamilyCalendar.Api.Events;
 
@@ -20,6 +21,9 @@ public sealed class VisibleEvent
     public required string? Place { get; init; }
 
     public required string? Note { get; init; }
+
+    /// <summary>Empty means the whole Family.</summary>
+    public required IReadOnlyList<VisibleMember> Concerns { get; init; }
 }
 
 /// <summary>
@@ -41,5 +45,14 @@ public static class EventVisibility
             EndTime = e.EndTime,
             Place = e.Place,
             Note = e.Note,
+            Concerns = e.Concerns
+                .OrderBy(c => c.Member!.Position)
+                .Select(c => new VisibleMember
+                {
+                    Id = c.Member!.Id,
+                    Name = c.Member.Name,
+                    Position = c.Member.Position,
+                })
+                .ToList(),
         };
 }

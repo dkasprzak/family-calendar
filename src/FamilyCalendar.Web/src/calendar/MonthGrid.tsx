@@ -1,5 +1,6 @@
 import { useRef, useState, type TouchEvent } from 'react'
-import type { CalendarEvent } from '../api'
+import type { CalendarEvent, MyFamily, Person } from '../api'
+import { Dot } from '../ui/Person'
 import {
   addMonths,
   dayName,
@@ -14,13 +15,14 @@ import {
   type Day,
   type Month,
 } from './dates'
-import { hours } from './events'
+import { busyPeople, hours } from './events'
 import { Icon } from './Icon'
 
 type Props = {
   month: Month
   /** Undefined while they are not known. */
   events: CalendarEvent[] | undefined
+  families: MyFamily[]
   selected: Day
   today: Day
   heading: 'h1' | 'h2'
@@ -32,8 +34,19 @@ type Props = {
 
 const weekdays = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd']
 const minSwipe = 60
+const maxDots = 4
 
-export function MonthGrid({ month, events, selected, today, heading: Heading, futureOnly, onMonth, onSelect }: Props) {
+export function MonthGrid({
+  month,
+  events,
+  families,
+  selected,
+  today,
+  heading: Heading,
+  futureOnly,
+  onMonth,
+  onSelect,
+}: Props) {
   const [shown, setShown] = useState({ month, slide: '' })
   if (shown.month !== month) setShown({ month, slide: month > shown.month ? 'slide-next' : 'slide-previous' })
 
@@ -94,12 +107,25 @@ export function MonthGrid({ month, events, selected, today, heading: Heading, fu
               onClick={() => onSelect(day)}
             >
               <span className="number">{dayNumber(day)}</span>
-              {!!onDay?.length && <span className="dot" />}
+              {onDay && <Dots people={busyPeople(onDay, families)} />}
             </button>
           )
         })}
       </div>
     </div>
+  )
+}
+
+/** Who is busy, at a glance; their names are one tap away, in the day plan. */
+function Dots({ people }: { people: Person[] }) {
+  const rest = people.length - maxDots
+  return (
+    <span className="dots" aria-hidden>
+      {people.slice(0, maxDots).map((person) => (
+        <Dot key={person.id} person={person} />
+      ))}
+      {rest > 0 && <span className="rest">+{rest}</span>}
+    </span>
   )
 }
 
