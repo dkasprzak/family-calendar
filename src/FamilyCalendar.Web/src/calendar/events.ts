@@ -24,14 +24,25 @@ export const anyEventQuery = queryOptions({
   queryFn: () => api.events({ take: 1 }),
 })
 
-/** Call after adding or changing an event on `day`; waits until that day can be shown. */
-export async function refreshEvents(client: QueryClient, day: Day) {
-  await client.invalidateQueries({ queryKey: allEvents, refetchType: 'none' })
-  await client.prefetchQuery(monthEventsQuery(monthOf(day)))
+const order = (event: CalendarEvent) => event.date + (event.startTime ?? '')
+
+/** Call after the API has saved an event: shows it at once, even if loading the rest again fails. */
+export function rememberSavedEvent(client: QueryClient, saved: CalendarEvent) {
+  client.setQueryData(monthEventsQuery(monthOf(saved.date)).queryKey, (events) =>
+    events && [...events.filter(({ id }) => id !== saved.id), saved].sort((a, b) => order(a).localeCompare(order(b))),
+  )
+  client.setQueryData(anyEventQuery.queryKey, [saved])
+  void client.invalidateQueries({ queryKey: allEvents })
 }
+
+/** Call when somebody logs out: the next person on this device may belong to another Family. */
+export const forgetEvents = (client: QueryClient) => client.removeQueries({ queryKey: allEvents })
 
 const hour = (time: string) => time.slice(0, 5).replace(/^0/, '')
 
 /** "8:15", "8:15–9:00" or, for an all-day event, null. */
 export const hours = ({ startTime, endTime }: CalendarEvent) =>
   startTime && (endTime ? `${hour(startTime)}–${hour(endTime)}` : hour(startTime))
+
+/** "8:15–9:00, cała rodzina"; an event that names nobody concerns the whole Family. */
+export const whenAndWho = (event: CalendarEvent) => `${hours(event) ?? 'Cały dzień'}, cała rodzina`

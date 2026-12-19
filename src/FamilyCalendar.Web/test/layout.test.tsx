@@ -1,9 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Me } from '../src/api'
 import { anEvent, consentNeeded, familyNeeded, loggedOut, ready, startFakeApi } from './fakeApi'
-import { openApp } from './openApp'
-
-type Screen = Awaited<ReturnType<typeof openApp>>
+import { openApp, type Screen } from './openApp'
 
 const unbroken = 'Konstantynopolitańczykowianeczka'.repeat(3)
 const events = ['2026-12-18', '2027-11-30'].map((date) =>
@@ -108,8 +106,9 @@ function expectToFit(scale: number) {
   const targets = [...document.querySelectorAll('button, a, label:has(input), input:not([type=checkbox]), textarea, summary')]
   expect(targets.length).toBeGreaterThan(0)
   for (const target of targets) {
-    const { height, left, right } = target.getBoundingClientRect()
+    const { width, height, left, right } = target.getBoundingClientRect()
     expect(height, target.outerHTML).toBeGreaterThanOrEqual(48)
+    expect(width, target.outerHTML).toBeGreaterThanOrEqual(48)
     expect(left, target.outerHTML).toBeGreaterThanOrEqual(0)
     expect(right, target.outerHTML).toBeLessThanOrEqual(360)
   }

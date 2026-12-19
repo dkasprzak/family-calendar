@@ -40,6 +40,8 @@ export function startFakeApi(initial: Me) {
     eventRequests: [] as Record<string, unknown>[],
     /** Replace to make an endpoint fail with this status. */
     failures: {} as Partial<Record<string, number>>,
+    /** Set to a promise to keep requests about Events waiting for it. */
+    eventsHeldBy: undefined as Promise<void> | undefined,
     set me(value: Me) {
       me = value
     },
@@ -49,7 +51,10 @@ export function startFakeApi(initial: Me) {
     http.post(path, async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>
       if (path === '/api/families') state.familyIds.push(body.id)
-      if (path === '/api/events') state.eventRequests.push(body)
+      if (path === '/api/events') {
+        state.eventRequests.push(body)
+        await state.eventsHeldBy
+      }
       const failure = state.failures[path]
       return failure ? problem(failure) : handle(body)
     })
@@ -94,8 +99,9 @@ export function startFakeApi(initial: Me) {
       }
       return HttpResponse.json({ id: 'f1' }, { status: 201 })
     }),
-    http.get('/api/events', ({ request }) => {
-      const failure = state.failures['/api/events']
+    http.get('/api/events', async ({ request }) => {
+      await state.eventsHeldBy
+      const failure = state.failures['GET /api/events'] ?? state.failures['/api/events']
       if (failure) return problem(failure)
       const query = new URL(request.url).searchParams
       const when = (event: CalendarEvent) => event.date + (event.startTime ?? '')

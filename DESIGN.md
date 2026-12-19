@@ -245,7 +245,7 @@ Dates, times and grid numerals use tabular figures. Times are written without a 
 
 **Main screen, top to bottom.** The sticky search bar; the month header and grid; the selected day with its events; "Potem", the next events after that day; the family's name with "Wyloguj się"; and "Dodaj", sticky at the bottom right. While a search is active, its results replace everything between the search bar and "Dodaj".
 
-**Spacing.** The page margin is 1rem; the month grid uses 0.625rem so that seven columns keep 48px targets at 360px. Blocks sit 0.5rem apart, "Potem" starts 1.5rem below the day plan, and form fields are 1.25rem apart.
+**Spacing.** The page margin is 1rem; the month grid uses 0.625rem, at most 10px, so that seven columns keep 48px targets at 360px. Blocks sit 0.5rem apart, "Potem" starts 1.5rem below the day plan, and form fields are 1.25rem apart.
 
 **Month grid.** Seven equal columns, Monday first, with no grid lines and no days from neighbouring months. Cells are `max(min(3.25rem, 60px), 48px)` high.
 

@@ -6,7 +6,7 @@ import { newId } from '../newId'
 import { Button } from '../ui/Button'
 import { Field, Form, FormError, TextArea } from '../ui/Form'
 import { dayTitle, monthOf, type Day } from './dates'
-import { monthEventsQuery, refreshEvents } from './events'
+import { monthEventsQuery, rememberSavedEvent } from './events'
 import { LoadError } from './LoadError'
 import { MonthGrid } from './MonthGrid'
 
@@ -45,10 +45,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
 
   const create = useMutation({
     mutationFn: api.createEvent,
-    onSuccess: async (_, saved) => {
-      await refreshEvents(client, saved.date)
-      onSaved(saved.date)
-    },
+    onSuccess: (_, saved) => rememberSavedEvent(client, saved),
   })
 
   const submit = () => {
@@ -61,17 +58,21 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    create.mutate({
-      id,
-      familyId,
-      title: title.trim(),
-      date,
-      startTime: startTime || null,
-      // Clearing the start hides the end, so it no longer counts.
-      endTime: (startTime && endTime) || null,
-      place: place.trim() || null,
-      note: note.trim() || null,
-    })
+    create.mutate(
+      {
+        id,
+        familyId,
+        title: title.trim(),
+        date,
+        startTime: startTime || null,
+        // Clearing the start hides the end, so it no longer counts.
+        endTime: (startTime && endTime) || null,
+        place: place.trim() || null,
+        note: note.trim() || null,
+      },
+      // Not called once the form is closed, so cancelling meanwhile leads nowhere.
+      { onSuccess: () => onSaved(date) },
+    )
   }
 
   return (

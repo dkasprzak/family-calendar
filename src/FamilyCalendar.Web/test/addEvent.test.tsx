@@ -1,11 +1,8 @@
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { anEvent, ready, startFakeApi } from './fakeApi'
-import { openApp } from './openApp'
+import { dayPlan as plan, openApp, type Screen } from './openApp'
 
-type Screen = Awaited<ReturnType<typeof openApp>>
-
-const plan = (screen: Screen) => screen.getByRole('region', { name: 'Plan dnia' })
 const save = (screen: Screen) => screen.getByRole('button', { name: 'Zapisz' })
 
 async function openForm() {
@@ -135,4 +132,35 @@ test('what was typed survives a failed save, and trying again asks for the same 
   await expect.element(plan(screen).getByText('Okulista')).toBeVisible()
   expect(api.eventRequests).toHaveLength(2)
   expect(api.eventRequests[1]).toEqual(api.eventRequests[0])
+})
+
+test('cancelling while the event is being saved does not bring anybody back later', async () => {
+  const api = startFakeApi(ready)
+  const screen = await openForm()
+  await screen.getByLabelText('Co się dzieje?').fill('Okulista')
+  await screen.getByRole('button', { name: /^wtorek, 22 grudnia/ }).click()
+  let release = () => {}
+  api.eventsHeldBy = new Promise((resolve) => (release = resolve))
+  await save(screen).click()
+  await screen.getByRole('button', { name: 'Anuluj' }).click()
+  await screen.getByRole('button', { name: 'Dodaj' }).click()
+  await screen.getByLabelText('Co się dzieje?').fill('Basen')
+
+  release()
+
+  // The grid in the second form learns about the event that did get saved.
+  await expect.element(screen.getByRole('button', { name: 'wtorek, 22 grudnia: Okulista' })).toBeVisible()
+  await expect.element(screen.getByLabelText('Co się dzieje?')).toHaveValue('Basen')
+})
+
+test('a saved event is shown even when the calendar cannot be refreshed', async () => {
+  const api = startFakeApi(ready)
+  const screen = await openForm()
+  await screen.getByLabelText('Co się dzieje?').fill('Okulista')
+  await expect.element(screen.getByRole('button', { name: /^wtorek, 22 grudnia: nic/ })).toBeVisible()
+  api.failures['GET /api/events'] = 500
+  await save(screen).click()
+
+  await expect.element(plan(screen).getByText('Okulista')).toBeVisible()
+  await expect.element(screen.getByText(/pierwsze wydarzenie/)).not.toBeInTheDocument()
 })

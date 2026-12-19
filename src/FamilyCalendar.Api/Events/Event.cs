@@ -1,7 +1,7 @@
 namespace FamilyCalendar.Api.Events;
 
 /// <summary>
-/// An entry in the calendar of exactly one Family. Its date and hours are what a clock in Warsaw shows,
+/// Something that happens in exactly one Family. Its date and hours are what a clock in Warsaw shows,
 /// not moments in time, so 10:00 stays 10:00 whatever happens to the clocks.
 /// </summary>
 public sealed class Event

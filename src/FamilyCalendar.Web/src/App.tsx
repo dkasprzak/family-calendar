@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { CalendarScreen } from './calendar/CalendarScreen'
+import { forgetEvents } from './calendar/events'
 import { ConsentScreen } from './ConsentScreen'
 import { CreateFamilyScreen } from './CreateFamilyScreen'
 import { LinkScreen } from './login/LinkScreen'
@@ -14,6 +15,11 @@ const readLinkToken = () => (location.pathname === '/login/link' ? location.hash
 export function App() {
   const [linkToken, setLinkToken] = useState(readLinkToken)
   const me = useQuery(meQuery)
+  const client = useQueryClient()
+  const isLoggedOut = me.data?.status === 'loggedOut'
+  useEffect(() => {
+    if (isLoggedOut) forgetEvents(client)
+  }, [isLoggedOut, client])
 
   if (linkToken !== null) {
     const leave = () => {

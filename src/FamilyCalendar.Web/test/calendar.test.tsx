@@ -1,10 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import { anEvent, loggedOut, ready, startFakeApi } from './fakeApi'
-import { openApp } from './openApp'
+import { dayPlan as plan, openApp, type Screen } from './openApp'
 
-type Screen = Awaited<ReturnType<typeof openApp>>
-
-const plan = (screen: Screen) => screen.getByRole('region', { name: 'Plan dnia' })
 const later = (screen: Screen) => screen.getByRole('region', { name: 'Potem' })
 const month = (screen: Screen, name: string) => screen.getByRole('heading', { name, exact: true })
 const day = (screen: Screen, name: RegExp) => screen.getByRole('button', { name })
@@ -181,4 +178,44 @@ test('a session that ended meanwhile leads from the calendar to the login screen
   await screen.getByRole('button', { name: /^Następny miesiąc/ }).click()
 
   await expect.element(screen.getByLabelText('Twój e-mail')).toBeVisible()
+})
+
+test('whoever logs in next on this device never sees the events of the person before', async () => {
+  const api = startFakeApi(ready)
+  api.events = [anEvent({ title: 'Wywiadówka', date: '2026-12-18' })]
+  const screen = await openApp()
+  await expect.element(plan(screen).getByText('Wywiadówka')).toBeVisible()
+  api.me = loggedOut
+  api.failures['/api/events'] = 401
+  await screen.getByRole('button', { name: /^Następny miesiąc/ }).click()
+  await screen.getByLabelText('Twój e-mail').fill('jan@example.com')
+  await screen.getByRole('button', { name: 'Wyślij kod' }).click()
+  await screen.getByLabelText('Kod z e-maila').fill('123456')
+  await screen.getByRole('button', { name: 'Zaloguj się' }).click()
+  await screen.getByRole('checkbox', { name: /co najmniej 16 lat/ }).click()
+  await screen.getByRole('checkbox', { name: /o zdrowiu/ }).click()
+  await screen.getByRole('button', { name: 'Dalej' }).click()
+  await screen.getByLabelText('Nazwa rodziny').fill('Kowalscy')
+  await screen.getByLabelText('Twoje imię').fill('Jan')
+  api.failures = { '/api/events': 500 }
+  await screen.getByRole('button', { name: 'Załóż rodzinę' }).click()
+
+  await expect.element(screen.getByText(/Nie udało się wczytać wydarzeń/)).toBeVisible()
+  await expect.element(screen.getByText('Wywiadówka')).not.toBeInTheDocument()
+})
+
+test('unfolding "Potem" keeps the focus on its button while more events load', async () => {
+  const api = startFakeApi(ready)
+  api.events = Array.from({ length: 30 }, (_, i) => anEvent({ title: `Zajęcia ${i + 1}`, date: '2027-01-08' }))
+  const screen = await openApp()
+  const more = screen.getByRole('button', { name: 'Pokaż więcej' })
+  await expect.element(more).toBeVisible()
+  let release = () => {}
+  api.eventsHeldBy = new Promise((resolve) => (release = resolve))
+  await more.click()
+  await expect.element(screen.getByRole('button', { name: 'Chwileczkę…' })).toHaveFocus()
+  release()
+
+  await expect.element(later(screen).getByRole('listitem')).toHaveLength(26)
+  await expect.element(more).toHaveFocus()
 })

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { CalendarEvent } from '../api'
 import { Button } from '../ui/Button'
 import { dayTitle, distance, type Day } from './dates'
-import { hours } from './events'
+import { whenAndWho } from './events'
 
 type Props = {
   day: Day
@@ -50,7 +50,7 @@ export function DayPlan({ day, today, events, isNewCalendar, takeFocus, onToday 
           {events.map((event) => (
             <li key={event.id} className="event">
               <h3>{event.title}</h3>
-              <p className="when">{hours(event) ?? 'Cały dzień'}, cała rodzina</p>
+              <p className="when">{whenAndWho(event)}</p>
               {event.place && <p className="soft">{event.place}</p>}
               {event.note && <p className="soft note">{event.note}</p>}
             </li>

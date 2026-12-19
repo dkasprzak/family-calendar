@@ -39,7 +39,8 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
   const onDay = plan.data?.filter((event) => event.date === day)
   // While a new day loads, the list still holds the events of the previous one.
   const next = later.data?.filter((event) => event.date > day)
-  const any = useQuery({ ...anyEventQuery, enabled: onDay?.length === 0 && next?.length === 0 })
+  const isLoadingMore = later.isPlaceholderData && count > laterCount
+  const anyEvent = useQuery({ ...anyEventQuery, enabled: onDay?.length === 0 && next?.length === 0 })
 
   return (
     <main className="calendar">
@@ -56,8 +57,8 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
       <DayPlan
         day={day}
         today={today}
-        events={any.isLoading ? undefined : onDay}
-        isNewCalendar={any.data?.length === 0}
+        events={anyEvent.isLoading ? undefined : onDay}
+        isNewCalendar={anyEvent.data?.length === 0}
         takeFocus={justSaved}
         onToday={onToday}
       />
@@ -69,7 +70,10 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
             onView(other)
             window.scrollTo(0, 0)
           }}
-          onMore={next.length > count ? () => setUnfolded({ day, count: count + moreCount }) : undefined}
+          onMore={
+            next.length > count || isLoadingMore ? () => setUnfolded({ day, count: count + moreCount }) : undefined
+          }
+          isLoadingMore={isLoadingMore}
         />
       )}
       <footer>
