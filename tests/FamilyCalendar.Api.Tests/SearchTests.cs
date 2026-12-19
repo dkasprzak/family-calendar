@@ -142,6 +142,22 @@ public sealed class SearchTests(PostgresServer postgres)
         Assert.Equal([title], (await Search(device, query)).Upcoming);
     }
 
+    [Theory]
+    [InlineData("uro")]
+    [InlineData("urodziny k")]
+    [InlineData("urodziny Kot")]
+    [InlineData("kot")]
+    public async Task An_event_is_suggested_before_its_words_are_finished(string query)
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        await Add(device, familyId, "Urodziny Kota", "2027-01-12");
+        await Add(device, familyId, "Basen", "2027-01-12");
+
+        Assert.Equal(["Urodziny Kota"], (await Search(device, query)).Upcoming);
+    }
+
     [Fact]
     public async Task A_street_named_after_a_hospital_is_not_a_doctor()
     {
