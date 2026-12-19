@@ -31,7 +31,7 @@ export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: ()
       <section aria-labelledby="new-member">
         <h2 id="new-member">Nowa osoba</h2>
         <p className="soft">Dodaj też kogoś bez telefonu, np. dziecko. Wydarzenia będą mogły go dotyczyć.</p>
-        <NewMember familyId={family.id} />
+        <NewMember family={family} />
       </section>
     </main>
   )
@@ -40,6 +40,7 @@ export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: ()
 function MemberRow({ familyId, member }: { familyId: string; member: Person }) {
   const rename = useRenameMember(familyId)
   const [isEditing, setIsEditing] = useState(false)
+  const [name, setName] = useState('')
   const change = useRef<HTMLButtonElement>(null)
   const wasEditing = useRef(false)
   // The focus goes back to the button it came from, once that button is there again.
@@ -57,10 +58,12 @@ function MemberRow({ familyId, member }: { familyId: string; member: Person }) {
       <li>
         <NameForm
           label="Imię"
-          initialName={member.name}
+          name={name}
+          onName={setName}
           submitLabel="Zapisz"
-          saving={rename}
-          onSubmit={(name) => rename.mutate({ ...member, name }, { onSuccess: close })}
+          busy={rename.isPending}
+          failure={rename.error}
+          onSubmit={(newName) => rename.mutate({ ...member, name: newName }, { onSuccess: close })}
           onCancel={close}
         />
       </li>
@@ -70,60 +73,69 @@ function MemberRow({ familyId, member }: { familyId: string; member: Person }) {
   return (
     <li className="member">
       <PersonName person={member} />
-      <Button kind="text" ref={change} aria-label={`Zmień imię: ${member.name}`} onClick={() => setIsEditing(true)}>
+      <Button
+        kind="text"
+        ref={change}
+        aria-label={`Zmień imię: ${member.name}`}
+        onClick={() => {
+          setName(member.name)
+          setIsEditing(true)
+        }}
+      >
         Zmień imię
       </Button>
     </li>
   )
 }
 
-function NewMember({ familyId }: { familyId: string }) {
-  const add = useAddMember(familyId)
+function NewMember({ family }: { family: MyFamily }) {
+  const add = useAddMember(family.id)
   // The same id in every attempt: the first one may have worked even though its answer got lost.
   const [id, setId] = useState(newId)
+  const [name, setName] = useState('')
+  // Once that person is in the Family, whichever way we learned it, the form is for somebody else.
+  const saved = family.members.find((member) => member.id === id)
+  if (saved) {
+    setId(newId())
+    if (name.trim() === saved.name) setName('')
+  }
 
   return (
     <NameForm
       label="Imię nowej osoby"
+      name={name}
+      onName={setName}
       submitLabel="Dodaj osobę"
-      saving={add}
-      onSubmit={(name, clear) =>
-        add.mutate(
-          { id, name },
-          {
-            onSuccess: () => {
-              setId(newId())
-              clear()
-            },
-          },
-        )
-      }
+      busy={add.isPending}
+      failure={add.variables?.id === id ? add.error : null}
+      onSubmit={(newName) => add.mutate({ id, name: newName })}
     />
   )
 }
 
 type NameFormProps = {
   label: string
-  initialName?: string
+  name: string
+  onName: (name: string) => void
   submitLabel: string
-  saving: { isPending: boolean; isError: boolean; error: unknown }
-  onSubmit: (name: string, clear: () => void) => void
+  busy: boolean
+  failure: Error | null
+  onSubmit: (name: string) => void
   /** Present when the form replaces something, which then comes back. */
   onCancel?: () => void
 }
 
-function NameForm({ label, initialName = '', submitLabel, saving, onSubmit, onCancel }: NameFormProps) {
-  const [name, setName] = useState(initialName)
+function NameForm({ label, name, onName, submitLabel, busy, failure, onSubmit, onCancel }: NameFormProps) {
   const [errors, setErrors] = useState<{ name?: string }>({})
 
   const submit = () => {
     const trimmed = name.trim()
     setErrors(trimmed ? {} : { name: 'Wpisz imię.' })
-    if (trimmed) onSubmit(trimmed, () => setName(''))
+    if (trimmed) onSubmit(trimmed)
   }
 
   return (
-    <Form errors={errors} busy={saving.isPending} onSubmit={submit}>
+    <Form errors={errors} busy={busy} onSubmit={submit}>
       <Cells>
         <TextCell
           label={label}
@@ -132,12 +144,12 @@ function NameForm({ label, initialName = '', submitLabel, saving, onSubmit, onCa
           maxLength={40}
           value={name}
           error={name.trim() ? undefined : errors.name}
-          onChange={setName}
+          onChange={onName}
         />
       </Cells>
-      {saving.isError && <FormError>{explain(saving.error)}</FormError>}
+      {failure && <FormError>{explain(failure)}</FormError>}
       <div className="form-actions">
-        <Button type="submit" busy={saving.isPending}>
+        <Button type="submit" busy={busy}>
           {submitLabel}
         </Button>
         {onCancel && (

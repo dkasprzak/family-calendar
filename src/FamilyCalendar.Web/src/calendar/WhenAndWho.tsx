@@ -3,7 +3,7 @@ import type { CalendarEvent } from '../api'
 import { PersonName } from '../ui/Person'
 import { hoursOrAllDay, wholeFamily } from './events'
 
-/** Reads the same as `whenAndWho`, with a dot beside each name. */
+/** Reads the same as `whenAndWhoText`, with a dot beside each name. */
 export const WhenAndWho = ({ event }: { event: CalendarEvent }) => (
   <>
     {hoursOrAllDay(event)}

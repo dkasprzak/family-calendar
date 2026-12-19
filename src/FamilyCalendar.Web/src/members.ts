@@ -29,6 +29,8 @@ export function useAddMember(familyId: string) {
   return useMutation({
     mutationFn: (member: { id: string; name: string }) => api.addMember(familyId, member),
     onSuccess: (saved) => rememberMember(client, familyId, saved),
+    // It may have worked even though its answer got lost; the Family itself knows.
+    onError: () => void client.invalidateQueries(meQuery),
   })
 }
 

@@ -73,8 +73,7 @@ public static class MemberEndpoints
         }
 
         await transaction.CommitAsync(ct);
-        return Results.Created(
-            (string?)null, new VisibleMember { Id = member.Id, Name = member.Name, Position = member.Position });
+        return Results.Created((string?)null, new VisibleMember(member.Id, member.Name, member.Position));
     }
 
     private static async Task<IResult> RenameMember(

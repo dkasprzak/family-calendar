@@ -65,7 +65,7 @@ public static class AccountEndpoints
                     db.Members
                         .Where(other => other.FamilyId == f.Id)
                         .OrderBy(other => other.Position)
-                        .Select(other => new VisibleMember { Id = other.Id, Name = other.Name, Position = other.Position })
+                        .Select(other => new VisibleMember(other.Id, other.Name, other.Position))
                         .ToList()))
             .ToListAsync(ct);
 

@@ -61,6 +61,8 @@ export function startFakeApi(initial: Me) {
     memberRequests: [] as Record<string, unknown>[],
     /** Replace to make an endpoint fail with this status. */
     failures: {} as Partial<Record<string, number>>,
+    /** Saves a new Member, but the app never hears about it. */
+    losesMemberAnswers: false,
     /** Set to a promise to keep requests about Events waiting for it. */
     eventsHeldBy: undefined as Promise<void> | undefined,
     set me(value: Me) {
@@ -154,8 +156,10 @@ export function startFakeApi(initial: Me) {
       state.memberRequests.push(body)
       const failure = state.failures['/api/families/f1/members']
       if (failure) return problem(failure)
-      const added = { ...person(body.name, members().length), id: body.id }
-      setMembers([...members(), added])
+      const existing = members().find(({ id }) => id === body.id)
+      const added = { ...(existing ?? person(body.name, members().length)), id: body.id, name: body.name }
+      setMembers(existing ? members().map((member) => (member === existing ? added : member)) : [...members(), added])
+      if (state.losesMemberAnswers) return problem(500)
       return HttpResponse.json(added, { status: 201 })
     }),
     http.put('/api/families/f1/members/:id', async ({ request, params }) => {

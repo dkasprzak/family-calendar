@@ -94,6 +94,24 @@ test('a name survives a failed save, and trying again asks for the same person',
   expect(api.memberRequests[1]).toEqual(api.memberRequests[0])
 })
 
+test('a person saved without an answer appears, and the next one does not replace them', async () => {
+  const api = startFakeApi(ready)
+  api.losesMemberAnswers = true
+  const screen = await openMembers()
+  await newName(screen).fill('Zosia')
+  await add(screen).click()
+
+  await expect.element(members(screen).getByText('Zosia', { exact: true })).toBeVisible()
+  await expect.element(newName(screen)).toHaveValue('')
+  await expect.element(screen.getByText(/Coś poszło nie tak/)).not.toBeInTheDocument()
+
+  api.losesMemberAnswers = false
+  await newName(screen).fill('Antek')
+  await add(screen).click()
+  await expect.element(members(screen)).toHaveLength(3)
+  await expect.element(members(screen).getByText('Zosia', { exact: true })).toBeVisible()
+})
+
 test('a saved person is shown even when the family cannot be loaded again', async () => {
   const api = startFakeApi(ready)
   const screen = await openMembers()

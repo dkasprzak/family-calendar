@@ -47,12 +47,7 @@ public static class EventVisibility
             Note = e.Note,
             Concerns = e.Concerns
                 .OrderBy(c => c.Member!.Position)
-                .Select(c => new VisibleMember
-                {
-                    Id = c.Member!.Id,
-                    Name = c.Member.Name,
-                    Position = c.Member.Position,
-                })
+                .Select(c => new VisibleMember(c.Member!.Id, c.Member.Name, c.Member.Position))
                 .ToList(),
         };
 }

@@ -1,7 +1,7 @@
 import type { CalendarEvent } from '../api'
 import { Button } from '../ui/Button'
 import { dayNumber, dayTitle, monthOf, shortMonthName, yearOf, type Day } from './dates'
-import { whenAndWho } from './events'
+import { whenAndWhoText } from './events'
 import { WhenAndWho } from './WhenAndWho'
 
 type Props = {
@@ -23,7 +23,7 @@ export function LaterList({ events, today, onOpen, onMore, isLoadingMore }: Prop
           <li key={event.id}>
             <button
               type="button"
-              aria-label={`${dayTitle(event.date, today)}: ${event.title}. ${whenAndWho(event)}`}
+              aria-label={`${dayTitle(event.date, today)}: ${event.title}. ${whenAndWhoText(event)}`}
               onClick={() => onOpen(event.date)}
             >
               <span className="date">

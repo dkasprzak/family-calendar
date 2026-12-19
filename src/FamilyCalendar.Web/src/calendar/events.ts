@@ -51,7 +51,7 @@ export const hoursOrAllDay = (event: CalendarEvent) => hours(event) ?? 'Cały dz
 export const wholeFamily = 'cała rodzina'
 
 /** "8:15–9:00, Zosia, Antek"; an event that names nobody concerns the whole Family. */
-export const whenAndWho = (event: CalendarEvent) =>
+export const whenAndWhoText = (event: CalendarEvent) =>
   [hoursOrAllDay(event), ...(event.concerns.length > 0 ? event.concerns.map(({ name }) => name) : [wholeFamily])].join(', ')
 
 /** Everybody whom any of the events concerns, each person once and always in the same order. */
@@ -62,8 +62,8 @@ export function busyPeople(events: CalendarEvent[], families: MyFamily[]): Perso
   )
   const isBusy = new Set(busy.map(({ id }) => id))
   // Somebody added on another device a moment ago may be known only from the event.
-  const strangers = busy.filter(({ id }, index) =>
+  const notYetKnown = busy.filter(({ id }, index) =>
     everybody.every((member) => member.id !== id) && busy.findIndex((other) => other.id === id) === index,
   )
-  return [...everybody.filter(({ id }) => isBusy.has(id)), ...strangers]
+  return [...everybody.filter(({ id }) => isBusy.has(id)), ...notYetKnown]
 }
