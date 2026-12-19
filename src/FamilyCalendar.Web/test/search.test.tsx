@@ -161,3 +161,52 @@ test('an event added while searching is shown on its day, not hidden behind the 
   await expect.element(dayPlan(screen).getByText('Basen')).toBeVisible()
   await expect.element(field(screen)).toHaveValue('')
 })
+
+test('an answer never stands under a query it does not belong to', async () => {
+  const api = startFakeApi(ready)
+  api.found['lekarz'] = { upcoming: [anEvent({ title: 'Okulista', date: '2027-01-12' })], past: [] }
+  const screen = await openApp()
+  await field(screen).fill('basem')
+  await expect.element(screen.getByText('Nie ma takiego wydarzenia')).toBeVisible()
+
+  let release = () => {}
+  const hold = () => (api.searchesHeldBy = new Promise((resolve) => (release = resolve)))
+  hold()
+  await field(screen).fill('lekarz')
+  await expect.element(results(screen).getByRole('heading', { name: 'Szukam…' })).toBeVisible()
+  await expect.element(screen.getByText('Nie ma takiego wydarzenia')).not.toBeInTheDocument()
+  release()
+  await expect.element(results(screen).getByText('Okulista')).toBeVisible()
+
+  // A longer query only narrows the answer, which may stay meanwhile.
+  hold()
+  await field(screen).fill('lekarz sty')
+  await expect.element(results(screen).getByText('Okulista')).toBeVisible()
+  await field(screen).fill('basen')
+  await expect.element(results(screen).getByRole('heading', { name: 'Szukam…' })).toBeVisible()
+  await expect.element(results(screen).getByText('Okulista')).not.toBeInTheDocument()
+  release()
+})
+
+test('the events of an opened day come into view even when they load slowly', async () => {
+  document.documentElement.style.setProperty('--font-scale', '1.45')
+  const visits = ['Okulista', 'Basen'].map((title) => anEvent({ title, date: '2027-01-31', place: 'ul. Lipowa 3' }))
+  const api = startFakeApi(ready)
+  api.events = visits
+  api.found['okulista'] = { upcoming: visits.slice(0, 1), past: [] }
+  const screen = await openApp()
+  await field(screen).fill('okulista')
+  await expect.element(results(screen).getByRole('button')).toBeVisible()
+  let release = () => {}
+  api.eventsHeldBy = new Promise((resolve) => (release = resolve))
+  await results(screen).getByRole('button').click()
+  await expect.element(dayPlan(screen).getByRole('heading')).toHaveFocus()
+  release()
+
+  const last = dayPlan(screen).getByRole('listitem').last()
+  await expect.element(last).toBeInTheDocument()
+  const add = screen.getByRole('button', { name: 'Dodaj' }).element()
+  await expect
+    .poll(() => last.element().getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(add.getBoundingClientRect().top)
+})

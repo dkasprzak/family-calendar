@@ -34,14 +34,14 @@ type Props = {
 }
 
 /** The search bar over either what it found or the month with the plan of its selected day. */
-export function Calendar({ onAdd, justSaved, ...month }: Props) {
+export function Calendar({ onAdd, justSaved, ...view }: Props) {
   const [text, setText] = useState('')
   const query = text.trim()
   // The day just saved or found comes into view; one uncovered by clearing the search must not take the focus.
-  const [takesFocus, setTakesFocus] = useState(justSaved)
+  const [takeFocus, setTakeFocus] = useState(justSaved)
   const search = (next: string) => {
     setText(next)
-    setTakesFocus(false)
+    setTakeFocus(false)
     window.scrollTo(0, 0)
   }
 
@@ -51,15 +51,15 @@ export function Calendar({ onAdd, justSaved, ...month }: Props) {
       {query.length >= minQueryLength ? (
         <SearchResults
           query={query}
-          today={month.today}
+          today={view.today}
           onOpen={(day) => {
             search('')
-            setTakesFocus(true)
-            month.onView(day)
+            setTakeFocus(true)
+            view.onView(day)
           }}
         />
       ) : (
-        <MonthAndPlan {...month} takesFocus={takesFocus} />
+        <MonthAndPlan {...view} takeFocus={takeFocus} />
       )}
       <button type="button" className="add" onClick={onAdd}>
         <Icon shape="plus" />
@@ -71,10 +71,10 @@ export function Calendar({ onAdd, justSaved, ...month }: Props) {
 
 type MonthAndPlanProps = Omit<Props, 'justSaved' | 'onAdd'> & {
   /** Brings the plan into view as soon as it appears. */
-  takesFocus: boolean
+  takeFocus: boolean
 }
 
-function MonthAndPlan({ families, day, month, today, takesFocus, onView, onToday, onMembers }: MonthAndPlanProps) {
+function MonthAndPlan({ families, day, month, today, takeFocus, onView, onToday, onMembers }: MonthAndPlanProps) {
   const [unfolded, setUnfolded] = useState({ day, count: laterCount })
   const count = unfolded.day === day ? unfolded.count : laterCount
 
@@ -107,7 +107,7 @@ function MonthAndPlan({ families, day, month, today, takesFocus, onView, onToday
         today={today}
         events={anyEvent.isLoading ? undefined : onDay}
         isNewCalendar={anyEvent.data?.length === 0}
-        takeFocus={takesFocus}
+        takeFocus={takeFocus}
         onToday={onToday}
       />
       {!!next?.length && (

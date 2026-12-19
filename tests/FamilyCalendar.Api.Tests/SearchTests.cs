@@ -115,6 +115,7 @@ public sealed class SearchTests(PostgresServer postgres)
         string[] found =
         [
             "Kardiolog, dr Nowak", "Okulista", "Wizyta u dentysty", "Badanie krwi", "Dr Wiśniewska", "USG", "Lekarz",
+            "Neurochirurg",
         ];
         foreach (var title in (string[])[.. found, "Drzwi do naprawy", "Zebranie w szkole", "Wywiadówka"])
         {
@@ -126,6 +127,8 @@ public sealed class SearchTests(PostgresServer postgres)
 
     [Theory]
     [InlineData("dentysta", "Ortodonta")]
+    [InlineData("pediatry", "Pediatra")]
+    [InlineData("okulistę", "Wizyta u okulisty")]
     [InlineData("okulista", "Badanie wzroku")]
     [InlineData("badania", "Morfologia")]
     public async Task Other_everyday_words_also_have_their_meanings(string query, string title)
@@ -137,6 +140,33 @@ public sealed class SearchTests(PostgresServer postgres)
         await Add(device, familyId, "Kardiolog", "2027-01-12");
 
         Assert.Equal([title], (await Search(device, query)).Upcoming);
+    }
+
+    [Fact]
+    public async Task A_street_named_after_a_hospital_is_not_a_doctor()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        await Add(device, familyId, "Basen", "2027-01-12", place: "ul. Szpitalna 5");
+        await Add(device, familyId, "Kontrola", "2027-01-12", place: "Szpital Bielański");
+
+        Assert.Equal(["Kontrola"], (await Search(device, "lekarz")).Upcoming);
+    }
+
+    [Fact]
+    public async Task Maja_is_a_person_and_not_the_month_of_May()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        var maja = await device.AddMember(familyId, "Maja");
+        var antek = await device.AddMember(familyId, "Antek");
+        await Add(device, familyId, "Okulista", "2027-01-12", concerns: [maja]);
+        await Add(device, familyId, "Dentysta", "2027-05-12", concerns: [antek]);
+
+        Assert.Equal(["Okulista"], (await Search(device, "lekarz Maja")).Upcoming);
+        Assert.Equal(["Dentysta"], (await Search(device, "lekarz maju")).Upcoming);
     }
 
     [Fact]

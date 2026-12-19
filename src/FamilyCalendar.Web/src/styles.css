@@ -366,9 +366,6 @@ form {
 
 .results .title {
   margin-top: 0.25rem;
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.3;
 }
 
 /* The grid reaches closer to the edges than the rest, so that seven columns keep 48 px at 360 px. */
@@ -628,7 +625,8 @@ form {
   overflow-wrap: anywhere;
 }
 
-.later .title {
+.later .title,
+.results .title {
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.3;

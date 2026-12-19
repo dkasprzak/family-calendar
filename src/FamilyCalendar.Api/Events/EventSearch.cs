@@ -6,13 +6,16 @@ namespace FamilyCalendar.Api.Events;
 /// <summary>Finds Events by the beginnings of words in their title, place, month and the names of the people.</summary>
 public sealed class EventSearch
 {
-    /// <summary>Every form in which somebody may type a month: "styczeń", "12 stycznia", "w styczniu".</summary>
+    /// <summary>
+    /// The forms in which somebody may type a month. "Maja" is missing on purpose: it is a common name,
+    /// and whoever types it must not get everything that happens in May.
+    /// </summary>
     private static readonly string[][] Months =
     [
         .. new[]
         {
             "styczeń stycznia styczniu", "luty lutego lutym", "marzec marca marcu", "kwiecień kwietnia kwietniu",
-            "maj maja maju", "czerwiec czerwca czerwcu", "lipiec lipca lipcu", "sierpień sierpnia sierpniu",
+            "maj maju", "czerwiec czerwca czerwcu", "lipiec lipca lipcu", "sierpień sierpnia sierpniu",
             "wrzesień września wrześniu", "październik października październiku", "listopad listopada listopadzie",
             "grudzień grudnia grudniu",
         }.Select(WordsOf),

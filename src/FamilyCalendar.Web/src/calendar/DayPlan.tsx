@@ -23,8 +23,16 @@ export function DayPlan({ day, today, events, isNewCalendar, takeFocus, onToday 
   useEffect(() => {
     if (!takeFocus) return
     heading.current?.focus({ preventScroll: true })
-    section.current?.scrollIntoView({ block: 'nearest' })
   }, [takeFocus])
+
+  // Once without the events, which may never load, and once with them; after that the person does the scrolling.
+  const isKnown = events !== undefined
+  const wasShown = useRef(false)
+  useEffect(() => {
+    if (!takeFocus || wasShown.current) return
+    wasShown.current = isKnown
+    section.current?.scrollIntoView({ block: 'nearest' })
+  }, [takeFocus, isKnown])
 
   return (
     <section className="day-plan" ref={section} aria-label="Plan dnia" aria-live="polite">

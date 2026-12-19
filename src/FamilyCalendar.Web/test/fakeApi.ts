@@ -67,6 +67,8 @@ export function startFakeApi(initial: Me) {
     losesMemberAnswers: false,
     /** Set to a promise to keep requests about Events waiting for it. */
     eventsHeldBy: undefined as Promise<void> | undefined,
+    /** Set to a promise to keep searches waiting for it. */
+    searchesHeldBy: undefined as Promise<void> | undefined,
     set me(value: Me) {
       me = value
     },
@@ -142,7 +144,8 @@ export function startFakeApi(initial: Me) {
           .slice(0, Number(query.get('take') ?? Infinity)),
       )
     }),
-    http.get('/api/events/search', ({ request }) => {
+    http.get('/api/events/search', async ({ request }) => {
+      await state.searchesHeldBy
       const failure = state.failures['/api/events/search']
       if (failure) return problem(failure)
       const query = new URL(request.url).searchParams.get('q') ?? ''

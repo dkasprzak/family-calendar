@@ -24,10 +24,10 @@ public static class EverydayWords
     private static readonly string[] Doctor =
     [
         "lekarz*", "lekark*", "doktor*", "dr", "pediatr*", "internist*", "kardiolog*", "alergolog*", "dermatolog*",
-        "diabetolog*", "endokrynolog*", "gastrolog*", "gastroenterolog*", "ginekolog*", "hematolog*", "laryngolog*",
+        "diabetolog*", "endokrynolog*", "gastrolog*", "gastroenterolog*", "geriatr*", "ginekolog*", "hematolog*", "laryngolog*",
         "nefrolog*", "neurolog*", "onkolog*", "ortoped*", "pulmonolog*", "reumatolog*", "urolog*", "chirurg*",
-        "psychiatr*", "psycholog*", "fizjoterap*", "rehabilitac*", "szczepieni*", "przychodni*", "poradni*",
-        "szpital*",
+        "neurochirurg*", "psychiatr*", "psycholog*", "fizjoterap*", "rehabilitac*", "szczepieni*", "przychodni*", "poradni*",
+        "szpital", "szpitala", "szpitalu",
     ];
 
     private static readonly Meaning[] Meanings =
@@ -38,15 +38,21 @@ public static class EverydayWords
         new(["badani*"], Examination),
     ];
 
+    private static readonly string[] Known = [.. Meanings.SelectMany(meaning => meaning.Meant).Distinct()];
+
     /// <summary>Below this a word being typed could still become anything.</summary>
     private const int MinUnfinishedLength = 3;
 
     /// <summary>Patterns, for <see cref="Fits"/>, of the words that somebody typing this one may mean.</summary>
     public static IEnumerable<string> MeantBy(string typed) =>
-        from meaning in Meanings
-        where meaning.Asked.Any(asked => Fits(typed, asked) || IsUnfinished(typed, asked))
-        from meant in meaning.Meant
-        select meant;
+    [
+        .. from meaning in Meanings
+           where meaning.Asked.Any(asked => Fits(typed, asked) || IsUnfinished(typed, asked))
+           from meant in meaning.Meant
+           select meant,
+        // A known word in another form: "kardiologa" means "kardiolog*".
+        .. Known.Where(known => Fits(typed, known)),
+    ];
 
     public static bool Fits(string word, string pattern) =>
         pattern.EndsWith('*') ? word.StartsWith(pattern[..^1], StringComparison.Ordinal) : word == pattern;

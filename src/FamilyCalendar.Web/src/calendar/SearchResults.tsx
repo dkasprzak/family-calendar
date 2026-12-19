@@ -21,6 +21,7 @@ export function SearchResults({ query, today, onOpen }: Props) {
   // Without a connection the answer to an earlier query would stay for good.
   const found = search.isPlaceholderData && search.isPaused ? undefined : search.data
   const count = found && found.upcoming.length + found.past.length
+  const result = (event: CalendarEvent) => <Result key={event.id} event={event} today={today} onOpen={onOpen} />
 
   return (
     <section className="results" aria-label="Wyniki wyszukiwania">
@@ -36,20 +37,12 @@ export function SearchResults({ query, today, onOpen }: Props) {
       </header>
       <LoadError queries={[search]} />
       {!!found?.upcoming.length && (
-        <ul>
-          {found.upcoming.map((event) => (
-            <Result key={event.id} event={event} today={today} onOpen={onOpen} />
-          ))}
-        </ul>
+        <ul>{found.upcoming.map(result)}</ul>
       )}
       {!!found?.past.length && (
         <>
           <h2 id="past">Minione</h2>
-          <ul aria-labelledby="past">
-            {found.past.map((event) => (
-              <Result key={event.id} event={event} today={today} onOpen={onOpen} />
-            ))}
-          </ul>
+          <ul aria-labelledby="past">{found.past.map(result)}</ul>
         </>
       )}
     </section>
@@ -67,7 +60,7 @@ function Result({ event, today, onOpen }: { event: CalendarEvent; today: Day; on
           {weekdayTitle(event.date)}, {distance(event.date, today)}
         </span>
         <span className="title">{event.title}</span>
-        <span>
+        <span className="when">
           <Who event={event} />
         </span>
         {event.place && <span className="soft">{event.place}</span>}

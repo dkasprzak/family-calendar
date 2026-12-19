@@ -40,7 +40,7 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
     bigFamily,
     '/',
     async (s) => {
-      await s.getByRole('searchbox').fill('lekarz w październiku')
+      await s.getByRole('searchbox').fill('lekarz październik')
       await expect.element(s.getByRole('heading', { name: 'Minione' })).toBeInTheDocument()
     },
   ],
@@ -101,7 +101,7 @@ const cases = screens.flatMap((screen) => scales.map((scale) => [...screen, scal
 test.for(cases)('%s fits a 360 px phone', async ([, me, path, reach, scale]) => {
   const api = startFakeApi(me)
   api.events = events
-  api.found['lekarz w październiku'] = {
+  api.found['lekarz październik'] = {
     upcoming: [...events, anEvent({ ...long, date: '2027-10-30' })],
     past: [anEvent({ ...long, date: '2025-10-30' })],
   }

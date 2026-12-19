@@ -24,13 +24,16 @@ export const anyEventQuery = queryOptions({
   queryFn: () => api.events({ take: 1 }),
 })
 
-/** Keeps showing what the previous one found until the new answer comes. */
+/** While a query is being typed on, what it has found so far stays: more letters only narrow it. */
 export const searchQuery = (query: string, today: Day) =>
   queryOptions({
     // Midnight moves events from the coming ones to the past.
-    queryKey: [...allEvents, 'search', query, today],
+    queryKey: [...allEvents, 'search', query, today] as const,
     queryFn: () => api.searchEvents(query),
-    placeholderData: keepPreviousData,
+    placeholderData: (found, previous) => {
+      const narrowed = previous?.queryKey[2]
+      return narrowed && query.startsWith(narrowed) ? found : undefined
+    },
   })
 
 const order = (event: CalendarEvent) => event.date + (event.startTime ?? '')
