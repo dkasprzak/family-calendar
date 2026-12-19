@@ -8,6 +8,8 @@ namespace FamilyCalendar.Api.Events;
 
 public static class EventEndpoints
 {
+    private static readonly TimeZoneInfo Warsaw = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
+
     /// <param name="Id">Chosen by the app, so that repeating a request whose answer got lost is harmless.</param>
     /// <param name="Concerns">Ids of Members; none means the whole Family.</param>
     private sealed record CreateEventBody(
@@ -24,6 +26,7 @@ public static class EventEndpoints
     public static void MapEvents(this RouteGroupBuilder api)
     {
         api.MapGet("/events", GetEvents);
+        api.MapGet("/events/search", SearchEvents);
         api.MapPost("/events", CreateEvent);
     }
 
@@ -47,7 +50,7 @@ public static class EventEndpoints
             events = events.Where(e => e.Date <= to);
         }
 
-        events = events.OrderBy(e => e.Date).ThenBy(e => e.StartTime != null).ThenBy(e => e.StartTime).ThenBy(e => e.Id);
+        events = InOrder(events);
         if (take is not null)
         {
             events = events.Take(take.Value);
@@ -55,6 +58,33 @@ public static class EventEndpoints
 
         return Results.Ok(await events.ToListAsync(ct));
     }
+
+    /// <summary>Found Events from today on, the nearest first, and the past ones, the latest first.</summary>
+    private static async Task<IResult> SearchEvents(
+        string q, ClaimsPrincipal principal, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var accountId = principal.FindAccountId()!.Value;
+        var events = await InOrder(db.EventsVisibleTo(accountId)).ToListAsync(ct);
+        var members = await db.Members
+            .Where(m => db.Members.Any(me => me.FamilyId == m.FamilyId && me.AccountId == accountId))
+            .Select(m => new { m.FamilyId, m.Name })
+            .ToListAsync(ct);
+        var families = members.ToLookup(m => m.FamilyId, m => m.Name);
+
+        var search = new EventSearch(q);
+        var found = events
+            .Where(e => search.Matches(e, e.Concerns.Count > 0 ? e.Concerns.Select(c => c.Name) : families[e.FamilyId]))
+            .ToList();
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Warsaw).DateTime);
+        return Results.Ok(new
+        {
+            Upcoming = found.Where(e => e.Date >= today),
+            Past = found.Where(e => e.Date < today).Reverse(),
+        });
+    }
+
+    private static IQueryable<VisibleEvent> InOrder(IQueryable<VisibleEvent> events) =>
+        events.OrderBy(e => e.Date).ThenBy(e => e.StartTime != null).ThenBy(e => e.StartTime).ThenBy(e => e.Id);
 
     private static async Task<IResult> CreateEvent(
         CreateEventBody body, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)

@@ -3,7 +3,7 @@ import { Button } from '../ui/Button'
 
 /** Says that events are missing, so that nobody takes an unloaded calendar for an empty one. */
 export function LoadError({ queries }: { queries: UseQueryResult<unknown>[] }) {
-  const failed = queries.filter((query) => query.isLoadingError || (query.isPending && query.isPaused))
+  const failed = queries.filter((query) => query.isLoadingError || (query.isPaused && (query.isPending || query.isPlaceholderData)))
   if (failed.length === 0) return null
 
   return (

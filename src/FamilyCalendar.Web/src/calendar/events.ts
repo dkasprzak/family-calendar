@@ -24,6 +24,15 @@ export const anyEventQuery = queryOptions({
   queryFn: () => api.events({ take: 1 }),
 })
 
+/** Keeps showing what the previous one found until the new answer comes. */
+export const searchQuery = (query: string, today: Day) =>
+  queryOptions({
+    // Midnight moves events from the coming ones to the past.
+    queryKey: [...allEvents, 'search', query, today],
+    queryFn: () => api.searchEvents(query),
+    placeholderData: keepPreviousData,
+  })
+
 const order = (event: CalendarEvent) => event.date + (event.startTime ?? '')
 
 /** Call after the API has saved an event: shows it at once, even if loading the rest again fails. */

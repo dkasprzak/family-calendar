@@ -36,6 +36,24 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
   ['family', familyNeeded, '/', (s) => s.getByRole('button', { name: 'Załóż rodzinę' }).click()],
   ['calendar', bigFamily, '/', (s) => expect.element(s.getByRole('listitem').first()).toBeVisible()],
   [
+    'search',
+    bigFamily,
+    '/',
+    async (s) => {
+      await s.getByRole('searchbox').fill('lekarz w październiku')
+      await expect.element(s.getByRole('heading', { name: 'Minione' })).toBeInTheDocument()
+    },
+  ],
+  [
+    'nothing found',
+    bigFamily,
+    '/',
+    async (s) => {
+      await s.getByRole('searchbox').fill(unbroken)
+      await expect.element(s.getByText('Nie ma takiego wydarzenia')).toBeVisible()
+    },
+  ],
+  [
     'members',
     bigFamily,
     '/',
@@ -81,7 +99,12 @@ const months = [
 const cases = screens.flatMap((screen) => scales.map((scale) => [...screen, scale] as const))
 
 test.for(cases)('%s fits a 360 px phone', async ([, me, path, reach, scale]) => {
-  startFakeApi(me).events = events
+  const api = startFakeApi(me)
+  api.events = events
+  api.found['lekarz w październiku'] = {
+    upcoming: [...events, anEvent({ ...long, date: '2027-10-30' })],
+    past: [anEvent({ ...long, date: '2025-10-30' })],
+  }
   document.documentElement.style.setProperty('--font-scale', String(scale))
   const screen = await openApp(path)
   await expect.element(screen.getByRole('heading', { level: 1 })).toBeVisible()

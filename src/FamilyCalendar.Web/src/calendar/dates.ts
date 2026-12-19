@@ -55,6 +55,9 @@ export const daysSinceMonday = (day: Day) => (at(day).getUTCDay() + 6) % 7
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
+const withYear = (text: string, day: Day, today: Day) =>
+  yearOf(day) === yearOf(today) ? text : `${text} ${yearOf(day)}`
+
 /** "grudzień" */
 export const monthName = (month: Month) => monthAlone(firstDay(month))
 /** "gru" */
@@ -65,7 +68,12 @@ export const monthTitle = (month: Month) => `${capitalize(monthName(month))} ${y
 export const dayName = (day: Day) => `${weekday(day)}, ${dayAndMonth(day)}`
 /** "Piątek, 18 grudnia", with the year unless it is this one. */
 export const dayTitle = (day: Day, today: Day) =>
-  capitalize(dayName(day)) + (yearOf(day) === yearOf(today) ? '' : ` ${yearOf(day)}`)
+  withYear(capitalize(dayName(day)), day, today)
+
+/** "Piątek" */
+export const weekdayTitle = (day: Day) => capitalize(weekday(day))
+/** "18 grudnia", with the year unless it is this one. */
+export const dateTitle = (day: Day, today: Day) => withYear(dayAndMonth(day), day, today)
 
 /** "dziś", "za 25 dni", "3 dni temu" */
 export function distance(day: Day, today: Day): string {

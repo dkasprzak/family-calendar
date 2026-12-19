@@ -288,8 +288,9 @@ Plain and labelled; blue only where something happens.
 
 ### Search
 A grey pill with a magnifier and the placeholder "Szukaj, np. lekarz". On focus it turns white with a 2px inner blue ring. "Wyczyść" appears beside it as soon as there is text. Results start at the third character.
-- **Result:** a tappable event block: date and time; weekday and distance ("Wtorek, za 25 dni"); title; people; place; note. Tapping opens that day in the grid.
-- **Above the results:** a plain count, "4 wydarzenia".
+- **Result:** a tappable event block: date and time ("12 stycznia, 8:15" or "12 stycznia, cały dzień"); weekday and distance ("Wtorek, za 25 dni"); title; people; place; note. Tapping opens that day in the grid.
+- **Above the results:** a plain count of all of them, "4 wydarzenia", at title size.
+- **Order:** from today on, the nearest first; then, under the heading "Minione", the past, the latest first.
 - **Nothing found:** "Nie ma takiego wydarzenia", then "Spróbuj krótszego słowa, imienia albo nazwy miesiąca."
 
 ### Month Grid (signature)

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupWorker } from 'msw/browser'
-import type { CalendarEvent, FamilyNeeded, Me, Person, Ready } from '../src/api'
+import type { CalendarEvent, FamilyNeeded, Found, Me, Person, Ready } from '../src/api'
 
 export const worker = setupWorker()
 
@@ -55,6 +55,8 @@ export function startFakeApi(initial: Me) {
     /** The id in every request to create a Family, failed ones included. */
     familyIds: [] as unknown[],
     events: [] as CalendarEvent[],
+    /** What each query finds; any other one finds nothing. */
+    found: {} as Partial<Record<string, Found>>,
     /** The body of every request to create an Event, failed ones included. */
     eventRequests: [] as Record<string, unknown>[],
     /** The body of every request to add a Member, failed ones included. */
@@ -139,6 +141,12 @@ export function startFakeApi(initial: Me) {
           .sort((a, b) => when(a).localeCompare(when(b)))
           .slice(0, Number(query.get('take') ?? Infinity)),
       )
+    }),
+    http.get('/api/events/search', ({ request }) => {
+      const failure = state.failures['/api/events/search']
+      if (failure) return problem(failure)
+      const query = new URL(request.url).searchParams.get('q') ?? ''
+      return HttpResponse.json(state.found[query] ?? { upcoming: [], past: [] })
     }),
     post('/api/events', (body) => {
       const time = (value: unknown) => (value ? `${String(value)}:00` : null)

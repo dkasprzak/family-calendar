@@ -32,6 +32,9 @@ export type CalendarEvent = {
   concerns: Person[]
 }
 
+/** What a search found: from today on, the nearest first, and the past, the latest first. */
+export type Found = { upcoming: CalendarEvent[]; past: CalendarEvent[] }
+
 /** Who is using this device and what they still have to do before the Calendar. */
 export type Me = { status: 'loggedOut' } | { status: 'consentNeeded'; email: string } | FamilyNeeded | Ready
 
@@ -77,6 +80,9 @@ export const api = {
     const params = new URLSearchParams(Object.entries(query).map(([name, value]) => [name, String(value)]))
     return (await send(`/api/events?${params}`)).json()
   },
+  /** Understands everyday words: "lekarz" finds "Kardiolog, dr Nowak". */
+  searchEvents: async (query: string): Promise<Found> =>
+    (await send(`/api/events/search?${new URLSearchParams({ q: query })}`)).json(),
   createEvent: (event: CalendarEvent) =>
     post('/api/events', { ...event, concerns: event.concerns.map(({ id }) => id) }),
   logOut: () => post('/api/logout'),

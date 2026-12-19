@@ -10,9 +10,12 @@ import { Icon } from './Icon'
 import { LaterList } from './LaterList'
 import { LoadError } from './LoadError'
 import { MonthGrid } from './MonthGrid'
+import { SearchBar } from './SearchBar'
+import { SearchResults } from './SearchResults'
 
 const laterCount = 6
 const moreCount = 20
+const minQueryLength = 3
 
 type Props = {
   families: MyFamily[]
@@ -30,7 +33,48 @@ type Props = {
   onMembers: (() => void) | undefined
 }
 
-export function Calendar({ families, day, month, today, justSaved, onView, onToday, onAdd, onMembers }: Props) {
+/** The search bar over either what it found or the month with the plan of its selected day. */
+export function Calendar({ onAdd, justSaved, ...month }: Props) {
+  const [text, setText] = useState('')
+  const query = text.trim()
+  // The day just saved or found comes into view; one uncovered by clearing the search must not take the focus.
+  const [takesFocus, setTakesFocus] = useState(justSaved)
+  const search = (next: string) => {
+    setText(next)
+    setTakesFocus(false)
+    window.scrollTo(0, 0)
+  }
+
+  return (
+    <main className="calendar">
+      <SearchBar text={text} onChange={search} />
+      {query.length >= minQueryLength ? (
+        <SearchResults
+          query={query}
+          today={month.today}
+          onOpen={(day) => {
+            search('')
+            setTakesFocus(true)
+            month.onView(day)
+          }}
+        />
+      ) : (
+        <MonthAndPlan {...month} takesFocus={takesFocus} />
+      )}
+      <button type="button" className="add" onClick={onAdd}>
+        <Icon shape="plus" />
+        Dodaj
+      </button>
+    </main>
+  )
+}
+
+type MonthAndPlanProps = Omit<Props, 'justSaved' | 'onAdd'> & {
+  /** Brings the plan into view as soon as it appears. */
+  takesFocus: boolean
+}
+
+function MonthAndPlan({ families, day, month, today, takesFocus, onView, onToday, onMembers }: MonthAndPlanProps) {
   const [unfolded, setUnfolded] = useState({ day, count: laterCount })
   const count = unfolded.day === day ? unfolded.count : laterCount
 
@@ -46,7 +90,7 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
   const anyEvent = useQuery({ ...anyEventQuery, enabled: onDay?.length === 0 && next?.length === 0 })
 
   return (
-    <main className="calendar">
+    <>
       <MonthGrid
         heading="h1"
         month={month}
@@ -63,7 +107,7 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
         today={today}
         events={anyEvent.isLoading ? undefined : onDay}
         isNewCalendar={anyEvent.data?.length === 0}
-        takeFocus={justSaved}
+        takeFocus={takesFocus}
         onToday={onToday}
       />
       {!!next?.length && (
@@ -89,10 +133,6 @@ export function Calendar({ families, day, month, today, justSaved, onView, onTod
         )}
         <LogOutButton />
       </footer>
-      <button type="button" className="add" onClick={onAdd}>
-        <Icon shape="plus" />
-        Dodaj
-      </button>
-    </main>
+    </>
   )
 }

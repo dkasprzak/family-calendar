@@ -6,13 +6,16 @@ import { hoursOrAllDay, wholeFamily } from './events'
 /** Reads the same as `whenAndWhoText`, with a dot beside each name. */
 export const WhenAndWho = ({ event }: { event: CalendarEvent }) => (
   <>
-    {hoursOrAllDay(event)}
-    {event.concerns.length === 0 && `, ${wholeFamily}`}
-    {event.concerns.map((person) => (
-      <Fragment key={person.id}>
-        {', '}
-        <PersonName person={person} />
-      </Fragment>
-    ))}
+    {hoursOrAllDay(event)}, <Who event={event} />
   </>
 )
+
+export const Who = ({ event: { concerns } }: { event: CalendarEvent }) =>
+  concerns.length === 0
+    ? wholeFamily
+    : concerns.map((person, index) => (
+        <Fragment key={person.id}>
+          {index > 0 && ', '}
+          <PersonName person={person} />
+        </Fragment>
+      ))
