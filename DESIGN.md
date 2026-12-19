@@ -313,10 +313,15 @@ Up to six next events after the selected day, as rows without a background: a la
 Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto new lines. Selected: the chip fills with the Member's color, text turns white, and a check replaces the dot. "Cała rodzina" comes first, is the default, and fills with ink.
 
 ### Form Fields
-White, outlined, rounded 0.75rem, with a soft label above in plain words ("Co się dzieje?", "Kiedy?", "O której?"). The title field is 3.5rem high; the rest use the 48px minimum. Focus: blue border and outline.
-- **Error:** red border and outline, focus moves to the field, and a red sentence says what to do: "Wpisz nazwę, żeby zapisać wydarzenie."
-- **Hours:** "O której?" alone at first, with "Bez godziny: cały dzień" beside it. Once it is filled in, "Do której? (jeśli wiadomo)" and "Cały dzień" appear.
-- **Rare fields** (place, note, repeat, "Tylko dla mnie") are folded under "Więcej: miejsce, notatka, powtarzanie".
+**New event:** grey blocks (Fill, rounded 0.75rem) whose rows are fields, split by a thin white line. The whole row is the target. Labels never disappear, and nothing that looks like a value is a label.
+- **Text rows** (name, place, note): a small soft label above the text, inside the row; at least 4rem high.
+- **Hour rows:** label on the left, value on the right in deep blue, because a tap changes it. "Godzina" starts as "Cały dzień". Once an hour is picked, the row reads "Godzina od", "Godzina do" appears with "Dodaj", and "Zmień na cały dzień" stands below the block.
+- **Date:** the chosen date over the month grid, without a question above it.
+- **Rare fields** (place, note, later repeat and "Tylko dla mnie") wait behind "Dodaj miejsce lub notatkę".
+- **Focus:** like the search, the row turns white with a 2px inner blue ring.
+- **Error:** the ring is red, focus moves to the row, and a red sentence inside it says what to do: "Wpisz nazwę, żeby zapisać wydarzenie."
+
+**Login and setup:** white outlined fields, rounded 0.75rem, 48px minimum, with a soft label above. Focus: blue border and outline. Errors: the same in red, with the sentence below.
 - **Form bar:** "Anuluj" on the left and "Zapisz" on the right, sticky at the top.
 
 ### Open, Not Decided

@@ -41,8 +41,8 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
     '/',
     async (s) => {
       await s.getByRole('button', { name: 'Dodaj' }).click()
-      await s.getByLabelText('O której?').fill('10:00')
-      await s.getByText(/^Więcej/).click()
+      await s.getByLabelText('Godzina').fill('10:00')
+      await s.getByRole('button', { name: /^Dodaj miejsce/ }).click()
       await s.getByRole('button', { name: 'Zapisz' }).click()
       await expect.element(s.getByText(/^Wpisz nazwę/)).toBeVisible()
     },
@@ -100,10 +100,14 @@ test.for(grids)('every month of the year fits in the %s at text size %f', async 
 
 function expectToFit(scale: number) {
   expect(window.innerWidth).toBe(360)
+  for (const hint of document.querySelectorAll('.time-cell span')) {
+    const label = hint.parentElement!.querySelector('label')!
+    expect(label.getBoundingClientRect().right, label.outerHTML).toBeLessThan(hint.getBoundingClientRect().left)
+  }
   expect(parseFloat(getComputedStyle(document.documentElement).fontSize)).toBeCloseTo(16 * scale)
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
 
-  const targets = [...document.querySelectorAll('button, a, label:has(input), input:not([type=checkbox]), textarea, summary')]
+  const targets = [...document.querySelectorAll('button, a, label:has(input), input:not([type=checkbox]), textarea')]
   expect(targets.length).toBeGreaterThan(0)
   for (const target of targets) {
     const { width, height, left, right } = target.getBoundingClientRect()

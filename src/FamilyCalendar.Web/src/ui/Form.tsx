@@ -51,30 +51,6 @@ export function Field({ label, error, onChange, ...input }: FieldProps) {
   )
 }
 
-type TextAreaProps = Omit<ComponentProps<'textarea'>, 'onChange'> & {
-  label: string
-  hint: string
-  onChange: (value: string) => void
-}
-
-export function TextArea({ label, hint, onChange, ...textarea }: TextAreaProps) {
-  const id = useId()
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <p className="soft" id={`${id}-hint`}>
-        {hint}
-      </p>
-      <textarea
-        {...textarea}
-        id={id}
-        aria-describedby={`${id}-hint`}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </div>
-  )
-}
-
 type CheckboxProps = {
   checked: boolean
   error?: string | undefined
@@ -101,7 +77,7 @@ export function Checkbox({ checked, error, onChange, children }: CheckboxProps) 
   )
 }
 
-function FieldError({ id, children }: { id: string; children: ReactNode }) {
+export function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
     <p className="error" id={id}>
       {children}

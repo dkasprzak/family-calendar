@@ -4,9 +4,11 @@ import { api } from '../api'
 import { explain } from '../messages'
 import { newId } from '../newId'
 import { Button } from '../ui/Button'
-import { Field, Form, FormError, TextArea } from '../ui/Form'
+import { Cells, LongTextCell, TextCell, TimeCell } from '../ui/Cells'
+import { Form, FormError } from '../ui/Form'
 import { dayTitle, monthOf, type Day } from './dates'
 import { monthEventsQuery, rememberSavedEvent } from './events'
+import { Icon } from './Icon'
 import { LoadError } from './LoadError'
 import { MonthGrid } from './MonthGrid'
 
@@ -30,6 +32,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
   const [endTime, setEndTime] = useState('')
   const [place, setPlace] = useState('')
   const [note, setNote] = useState('')
+  const [hasDetails, setHasDetails] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   // Past days are not offered, also when the form stays open past midnight.
   const date = chosenDay < today ? today : chosenDay
@@ -40,6 +43,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
 
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
+  const hours = useRef<HTMLDivElement>(null)
   const start = useRef<HTMLInputElement>(null)
   const end = useRef<HTMLInputElement>(null)
 
@@ -65,7 +69,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
         title: title.trim(),
         date,
         startTime: startTime || null,
-        // Clearing the start hides the end, so it no longer counts.
+        // Without a start the end is not on the screen, so it does not count.
         endTime: (startTime && endTime) || null,
         place: place.trim() || null,
         note: note.trim() || null,
@@ -75,6 +79,7 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
     )
   }
 
+  // Each error goes away as soon as its field is right, without waiting for another attempt.
   return (
     <main className="calendar add-event">
       <Form errors={errors} busy={create.isPending} onSubmit={submit}>
@@ -92,18 +97,17 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
         <h1 ref={heading} tabIndex={-1}>
           Nowe wydarzenie
         </h1>
-        <Field
-          label="Co się dzieje?"
-          placeholder="np. Okulista"
-          maxLength={100}
-          value={title}
-          error={errors.title}
-          onChange={setTitle}
-        />
-        <div role="group" aria-labelledby="day-question">
-          <p className="soft" id="day-question">
-            Kiedy?
-          </p>
+        <Cells>
+          <TextCell
+            label="Nazwa"
+            placeholder="np. Okulista"
+            maxLength={100}
+            value={title}
+            error={title.trim() ? undefined : errors.title}
+            onChange={setTitle}
+          />
+        </Cells>
+        <div role="group" aria-label="Data">
           <p className="chosen-day" aria-live="polite">
             {dayTitle(date, today)}
           </p>
@@ -119,45 +123,60 @@ export function AddEventForm({ familyId, initialDay, today, onCancel, onSaved }:
           />
           <LoadError queries={[busyDays]} />
         </div>
-        <div className="hours">
-          <Field ref={start} type="time" label="O której?" value={startTime} error={errors.startTime} onChange={setStartTime} />
-          {startTime ? (
-            <>
-              <Field
+        <div className="hours" ref={hours} tabIndex={-1} role="group" aria-label="Pora wydarzenia">
+          <Cells>
+            <TimeCell
+              ref={start}
+              label={startTime ? 'Godzina od' : 'Godzina'}
+              whenEmpty="Cały dzień"
+              value={startTime}
+              error={startTime ? undefined : errors.startTime}
+              onChange={setStartTime}
+            />
+            {startTime && (
+              <TimeCell
                 ref={end}
-                type="time"
-                label="Do której? (jeśli wiadomo)"
+                label="Godzina do"
+                whenEmpty="Dodaj"
                 value={endTime}
-                error={errors.endTime}
+                error={endTime > startTime ? undefined : errors.endTime}
                 onChange={setEndTime}
               />
-              <Button
-                kind="text"
-                onClick={() => {
-                  setStartTime('')
-                  setEndTime('')
-                  start.current?.focus()
-                }}
-              >
-                Cały dzień
-              </Button>
-            </>
-          ) : (
-            <p className="soft">Bez godziny: cały dzień</p>
+            )}
+          </Cells>
+          {startTime && (
+            <Button
+              kind="text"
+              onClick={() => {
+                setStartTime('')
+                setEndTime('')
+                // The button disappears. The field must not take the focus: on the iPhone that opens
+                // the picker, which fills in the current hour.
+                hours.current?.focus()
+              }}
+            >
+              Zmień na cały dzień
+            </Button>
           )}
         </div>
-        <details>
-          <summary>Więcej: miejsce, notatka</summary>
-          <Field label="Miejsce" maxLength={200} value={place} onChange={setPlace} />
-          <TextArea
-            label="Notatka"
-            hint="Nie wpisuj tu diagnoz ani wyników badań. Notatkę widzi cała rodzina."
-            rows={3}
-            maxLength={1000}
-            value={note}
-            onChange={setNote}
-          />
-        </details>
+        {hasDetails ? (
+          <Cells>
+            <TextCell label="Miejsce" autoFocus maxLength={200} value={place} onChange={setPlace} />
+            <LongTextCell
+              label="Notatka"
+              hint="Nie wpisuj tu diagnoz ani wyników badań. Notatkę widzi cała rodzina."
+              rows={2}
+              maxLength={1000}
+              value={note}
+              onChange={setNote}
+            />
+          </Cells>
+        ) : (
+          <Button kind="text" onClick={() => setHasDetails(true)}>
+            <Icon shape="plus" />
+            Dodaj miejsce lub notatkę
+          </Button>
+        )}
       </Form>
     </main>
   )

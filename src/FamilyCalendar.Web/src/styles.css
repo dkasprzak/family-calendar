@@ -124,8 +124,7 @@ form {
   color: var(--soft);
 }
 
-.field input,
-.field textarea {
+.field input {
   width: 100%;
   min-height: var(--target);
   padding: 0 1rem;
@@ -138,18 +137,12 @@ form {
   font-size: 1.125rem;
 }
 
-.field textarea {
-  padding-block: 0.625rem;
-  resize: vertical;
-}
-
-.field ::placeholder {
+::placeholder {
   color: var(--soft);
   opacity: 1;
 }
 
-.field input:focus,
-.field textarea:focus {
+.field input:focus {
   border-color: var(--blue);
   outline: 1px solid var(--blue);
 }
@@ -364,8 +357,7 @@ form {
 }
 
 .month button:focus-visible,
-.later li button:focus-visible,
-summary:focus-visible {
+.later li button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -563,43 +555,142 @@ summary:focus-visible {
   scroll-margin: 9rem 0 4rem;
 }
 
-.add-event form > .field input {
-  min-height: 3.5rem;
-}
-
 .chosen-day {
   font-size: 1.25rem;
   font-weight: 500;
 }
 
-.hours {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1.25rem;
-}
-
-.hours > p {
-  display: flex;
+.add-event .button-text {
+  display: inline-flex;
   align-items: center;
-  min-height: var(--target);
+  align-self: flex-start;
+  gap: 0.5rem;
+  margin-left: -0.75rem;
 }
 
-.hours .field {
-  min-width: 8rem;
+.hours:focus {
+  outline: none;
 }
 
-summary {
-  align-content: center;
-  min-height: var(--target);
+.cells {
   border-radius: 0.75rem;
+  background: var(--fill);
+}
+
+.cell {
+  position: relative;
+  border-radius: 0.75rem;
+}
+
+/* A thin gap between rows, dropped around the one in use, whose ring already sets it apart. */
+.cell + .cell::before {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 1rem;
+  height: 2px;
+  background: var(--ground);
+  content: '';
+}
+
+.cell:focus-within {
+  z-index: 1;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.cell:focus-within::before,
+.cell:focus-within + .cell::before {
+  content: none;
+}
+
+.cell:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+
+/* The whole row is the field, so that a tap next to the text works too. */
+.cell :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  caret-color: var(--blue);
+  font: inherit;
+  font-size: 1.125rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cell label {
+  position: absolute;
+  left: 1rem;
+  pointer-events: none;
+}
+
+.cell > p {
+  padding: 0 1rem 0.75rem;
+}
+
+.text-cell label {
+  top: 0.625rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.text-cell :is(input, textarea) {
+  min-height: 4rem;
+  padding: 1.875rem 1rem 0.625rem;
+}
+
+.text-cell textarea {
+  field-sizing: content;
+  resize: none;
+}
+
+.time-cell label,
+.time-cell span {
+  top: 0;
+  align-content: center;
+  height: max(3.25rem, 48px);
+}
+
+.time-cell input {
+  height: max(3.25rem, 48px);
+  padding: 0 1rem;
+  color: var(--blue-deep);
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.time-cell input::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: right;
+}
+
+.time-cell span {
+  position: absolute;
+  right: 1rem;
   color: var(--blue-deep);
   font-weight: 500;
-  cursor: pointer;
+  pointer-events: none;
 }
 
-details .field {
-  margin-top: 1.25rem;
+/* Our words replace whatever the browser shows, but never an hour that is being typed. */
+.time-cell input:not(:focus, :invalid):has(+ span) {
+  color: transparent;
+}
+
+.time-cell input:not(:focus, :invalid):has(+ span)::-webkit-calendar-picker-indicator {
+  opacity: 0;
+}
+
+.time-cell input:is(:focus, :invalid) + span {
+  visibility: hidden;
 }
 
 @media (hover: hover) {
