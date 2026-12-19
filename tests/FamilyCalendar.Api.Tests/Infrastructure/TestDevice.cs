@@ -11,6 +11,8 @@ public sealed class TestDevice(TestApp app, HttpClient http)
     public Task<HttpResponseMessage> Post(string url, object? body = null) =>
         http.PostAsJsonAsync(url, body ?? new { }, TestContext.Current.CancellationToken);
 
+    public Task<HttpResponseMessage> Get(string url) => http.GetAsync(url, TestContext.Current.CancellationToken);
+
     public async Task<JsonElement> Me() =>
         await http.GetFromJsonAsync<JsonElement>("/api/me", TestContext.Current.CancellationToken);
 
@@ -42,4 +44,25 @@ public sealed class TestDevice(TestApp app, HttpClient http)
         var response = await Post("/api/account", new { isAtLeast16 = true, consentsToHealthData = true });
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
+
+    /// <summary>A new person with a Family of their own; returns the Family's id.</summary>
+    public async Task<Guid> CreateFamily(string email, string name = "Nowakowie")
+    {
+        await CreateAccount(email);
+        var id = Guid.NewGuid();
+        var response = await Post("/api/families", new { id, name, memberName = "Ja" });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return id;
+    }
+
+    public async Task<IReadOnlyList<JsonElement>> Events(string query = "")
+    {
+        var response = await Get($"/api/events{query}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        return [.. body.EnumerateArray()];
+    }
+
+    public async Task<IReadOnlyList<string?>> EventTitles(string query = "") =>
+        [.. (await Events(query)).Select(e => e.GetProperty("title").GetString())];
 }

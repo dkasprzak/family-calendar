@@ -1,17 +1,29 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupWorker } from 'msw/browser'
-import type { LoggedIn, Me } from '../src/api'
+import type { CalendarEvent, FamilyNeeded, Me, Ready } from '../src/api'
 
 export const worker = setupWorker()
 
 export const loggedOut: Me = { status: 'loggedOut' }
 export const consentNeeded: Me = { status: 'consentNeeded', email: 'krysia@example.com' }
-export const familyNeeded: LoggedIn = { status: 'familyNeeded', email: 'krysia@example.com', families: [] }
-export const ready: LoggedIn = {
+export const familyNeeded: FamilyNeeded = { status: 'familyNeeded', email: 'krysia@example.com', families: [] }
+export const ready: Ready = {
   status: 'ready',
   email: 'krysia@example.com',
   families: [{ id: 'f1', name: 'Nowakowie', member: { id: 'm1', name: 'Krysia', role: 'owner' } }],
 }
+
+let lastEventId = 0
+
+export const anEvent = (event: Partial<CalendarEvent> & { title: string; date: string }): CalendarEvent => ({
+  id: `e${++lastEventId}`,
+  familyId: 'f1',
+  startTime: null,
+  endTime: null,
+  place: null,
+  note: null,
+  ...event,
+})
 
 /**
  * Stands in for the API and remembers what the app did, like the real one.
@@ -23,6 +35,9 @@ export function startFakeApi(initial: Me) {
     sentTo: [] as string[],
     /** The id in every request to create a Family, failed ones included. */
     familyIds: [] as unknown[],
+    events: [] as CalendarEvent[],
+    /** The body of every request to create an Event, failed ones included. */
+    eventRequests: [] as Record<string, unknown>[],
     /** Replace to make an endpoint fail with this status. */
     failures: {} as Partial<Record<string, number>>,
     set me(value: Me) {
@@ -34,6 +49,7 @@ export function startFakeApi(initial: Me) {
     http.post(path, async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>
       if (path === '/api/families') state.familyIds.push(body.id)
+      if (path === '/api/events') state.eventRequests.push(body)
       const failure = state.failures[path]
       return failure ? problem(failure) : handle(body)
     })
@@ -77,6 +93,24 @@ export function startFakeApi(initial: Me) {
         ],
       }
       return HttpResponse.json({ id: 'f1' }, { status: 201 })
+    }),
+    http.get('/api/events', ({ request }) => {
+      const failure = state.failures['/api/events']
+      if (failure) return problem(failure)
+      const query = new URL(request.url).searchParams
+      const when = (event: CalendarEvent) => event.date + (event.startTime ?? '')
+      return HttpResponse.json(
+        state.events
+          .filter((event) => event.date >= (query.get('from') ?? '') && event.date <= (query.get('to') ?? '9999'))
+          .sort((a, b) => when(a).localeCompare(when(b)))
+          .slice(0, Number(query.get('take') ?? Infinity)),
+      )
+    }),
+    post('/api/events', (body) => {
+      const time = (value: unknown) => (value ? `${String(value)}:00` : null)
+      const event = { ...body, startTime: time(body.startTime), endTime: time(body.endTime) } as CalendarEvent
+      state.events = [...state.events.filter(({ id }) => id !== event.id), event]
+      return HttpResponse.json({ id: event.id }, { status: 201 })
     }),
     post('/api/logout', () => {
       me = loggedOut

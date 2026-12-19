@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { CalendarScreen } from './CalendarScreen'
+import { CalendarScreen } from './calendar/CalendarScreen'
 import { ConsentScreen } from './ConsentScreen'
 import { CreateFamilyScreen } from './CreateFamilyScreen'
 import { LinkScreen } from './login/LinkScreen'

@@ -3,10 +3,13 @@
   --ground: #ffffff;
   --ink: #1f2933;
   --soft: #55616d;
+  --past: #65707b;
   --field-border: #84909c;
   --fill: #eef1f5;
+  --fill-hover: #e4e9ef;
   --blue: #2563eb;
   --blue-deep: #1d4fd0;
+  --blue-tint: #e1eafe;
   --blue-selection: #c9dafd;
   --red: #b3261e;
   --target: max(3rem, 48px);
@@ -39,7 +42,9 @@ body {
 
 h1,
 h2,
-p {
+h3,
+p,
+ul {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -50,11 +55,14 @@ h1 {
   line-height: 1.25;
 }
 
-h1:focus {
+/* Headings take the focus only so that a screen reader starts from them. */
+h1:focus,
+h2:focus {
   outline: none;
 }
 
-h2 {
+h2,
+h3 {
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.3;
@@ -62,6 +70,27 @@ h2 {
 
 strong {
   font-weight: 500;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+.soft {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .screen,
@@ -95,7 +124,8 @@ form {
   color: var(--soft);
 }
 
-.field input {
+.field input,
+.field textarea {
   width: 100%;
   min-height: var(--target);
   padding: 0 1rem;
@@ -108,7 +138,18 @@ form {
   font-size: 1.125rem;
 }
 
-.field input:focus {
+.field textarea {
+  padding-block: 0.625rem;
+  resize: vertical;
+}
+
+.field ::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.field input:focus,
+.field textarea:focus {
   border-color: var(--blue);
   outline: 1px solid var(--blue);
 }
@@ -195,27 +236,385 @@ form {
   display: none;
 }
 
-.calendar header {
+.calendar {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* The grid reaches closer to the edges than the rest, so that seven columns keep 48 px at 360 px. */
+.month {
+  margin: 0 -0.375rem;
+  /* A sliding month must not widen the page. */
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+
+.month header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 0.375rem;
+}
+
+.month :is(h1, h2) {
+  flex: 1;
+  font-size: min(1.375rem, 6.6vw);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.month h2 {
+  font-size: min(1.125rem, 6vw);
+}
+
+.month button,
+.later li button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.month header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 48px;
+  min-height: var(--target);
+  padding: 0;
+  border-radius: 1.5rem;
+  color: var(--soft);
+  font-size: min(1rem, 4.8vw);
+  font-weight: 500;
+}
+
+.month header .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.weekdays {
+  padding: 0.25rem 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.days button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1875rem;
+  min-height: max(min(3.25rem, 60px), 48px);
+  padding: 0.125rem 0 0;
+  border-radius: 0.75rem;
+}
+
+.days .number {
+  display: grid;
+  place-items: center;
+  width: min(2.25rem, 44px);
+  height: min(2.25rem, 44px);
+  border-radius: 50%;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+/* Neutral until events say whom they concern: every other color is a person. */
+.days .dot {
+  width: min(max(0.375rem, 6px), 7px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--soft);
+}
+
+.days button:is(.past, :disabled) {
+  color: var(--past);
+}
+
+.days button:disabled {
+  cursor: default;
+}
+
+.days [aria-current] .number {
+  background: var(--blue-tint);
+  color: var(--blue-deep);
+  font-weight: 600;
+}
+
+.days [aria-pressed='true'] .number {
+  background: var(--blue);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.month button:focus-visible,
+.later li button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.slide-next {
+  --from: 2rem;
+  animation: slide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.slide-previous {
+  --from: -2rem;
+  animation: slide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(var(--from));
+    opacity: 0.3;
+  }
+}
+
+.day-plan {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  /* Keeps the plan clear of "Dodaj" when it is scrolled into view. */
+  scroll-margin-bottom: 6rem;
+}
+
+.day-plan header {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.375rem;
+  gap: 0 1rem;
+  min-height: var(--target);
 }
 
-.calendar h1 {
-  font-size: 1.375rem;
+.day-plan h2 {
+  font-size: min(1.125rem, 6vw);
 }
 
-.calendar .button-text {
+.day-plan .button-text {
+  flex: none;
   margin-right: -0.75rem;
 }
 
-.empty {
+.day-plan ul {
   display: grid;
   gap: 0.5rem;
-  margin-top: 1.5rem;
-  padding: 1rem;
+}
+
+.event {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem 1rem;
   border-radius: 0.75rem;
   background: var(--fill);
+}
+
+.event .when {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.event .note {
+  white-space: pre-line;
+}
+
+.later {
+  margin-top: 1.5rem;
+}
+
+.later h2 {
+  padding-bottom: 0.25rem;
+}
+
+.later li button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: calc(100% + 1rem);
+  min-height: var(--target);
+  margin: 0 -0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  text-align: left;
+}
+
+.later .date {
+  flex: 0 0 2.5rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.later .date span,
+.later .what span {
+  display: block;
+}
+
+.later .number {
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.later .what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.later .title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.load-error {
+  margin-top: 0.5rem;
+}
+
+.calendar footer {
+  margin-top: 1.5rem;
+}
+
+.calendar footer h2 {
+  color: var(--soft);
+  font-size: 1rem;
+}
+
+/* Lines the text of the buttons up with the text around them. */
+.later > .button-text,
+.load-error .button-text,
+.calendar footer .button-text,
+.form-bar .button-text {
+  margin-left: -0.75rem;
+}
+
+.add {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 0.5rem;
+  min-height: max(min(3.5rem, 60px), 48px);
+  margin-top: auto;
+  padding: 0 1.375rem 0 1.125rem;
+  border: 0;
+  border-radius: 1.75rem;
+  background: var(--blue);
+  box-shadow: 0 4px 12px rgb(31 41 51 / 0.24);
+  color: var(--ground);
+  font: inherit;
+  font-size: min(1.0625rem, 20px);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.add:active {
+  background: var(--blue-deep);
+}
+
+.add:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.add-event {
+  padding-top: 0;
+  padding-bottom: 2rem;
+}
+
+.add-event form {
+  margin: 0;
+}
+
+.form-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.75rem 0 0.5rem;
+  background: var(--ground);
+}
+
+.form-bar > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Keeps a field that takes the focus, and its label, clear of the bar above. */
+.add-event :is(input, textarea) {
+  scroll-margin: 9rem 0 4rem;
+}
+
+.chosen-day {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.25rem;
+}
+
+.hours > p {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
+.hours .field {
+  min-width: 8rem;
+}
+
+summary {
+  align-content: center;
+  min-height: var(--target);
+  border-radius: 0.75rem;
+  color: var(--blue-deep);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details .field {
+  margin-top: 0.75rem;
+}
+
+@media (hover: hover) {
+  .days button:not(:disabled, [aria-pressed='true'], [aria-current]):hover .number,
+  .month header button:hover {
+    background: var(--fill);
+  }
+
+  .later li button:hover {
+    background: var(--fill-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .days {
+    animation: none;
+  }
+
+  .days .number {
+    transition: none;
+  }
 }

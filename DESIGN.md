@@ -243,7 +243,7 @@ Dates, times and grid numerals use tabular figures. Times are written without a 
 
 **Canvas.** A single column for phones from 360 to 430px wide. There are no breakpoints; a wider layout has not been designed.
 
-**Main screen, top to bottom.** The sticky search bar; the month header and grid; the selected day with its events; "Potem", the next events after that day; and "Dodaj", sticky at the bottom right. While a search is active, its results replace everything between the search bar and "Dodaj".
+**Main screen, top to bottom.** The sticky search bar; the month header and grid; the selected day with its events; "Potem", the next events after that day; the family's name with "Wyloguj się"; and "Dodaj", sticky at the bottom right. While a search is active, its results replace everything between the search bar and "Dodaj".
 
 **Spacing.** The page margin is 1rem; the month grid uses 0.625rem so that seven columns keep 48px targets at 360px. Blocks sit 0.5rem apart, "Potem" starts 1.5rem below the day plan, and form fields are 1.25rem apart.
 
@@ -293,6 +293,7 @@ The familiar month, used both to browse and to pick a date in the form.
 - **Day states:** default ink; past grey; today in deep blue on a tint circle; selected in white on a blue circle, which also wins over today; hover on a grey circle.
 - **Dots:** one per Member with something that day, 2px apart. A whole-family event shows every Member's dot. A shared event from another family adds a hollow ink ring; a Cancelled Event adds one grey dot in place of its Members' dots.
 - **Multi-day events:** one continuous bar across the days they cover, never repeated dots (decided after the prototype, which still repeats dots).
+- **Before events say whom they concern:** one Soft Ink dot marks a day with any event. Member dots replace it.
 - **Limit:** at most four dots under a date; the rest become a count, for example "+2" (decided after the prototype).
 - **In the form:** the same grid with the same dots, so free days are visible. Past days are disabled and the button for the previous month is hidden in the current month.
 
@@ -301,11 +302,12 @@ Grey rounded blocks, one per event, stacked 0.5rem apart.
 - **Order:** title; time and people; place; note; then "Tylko dla mnie", "Co tydzień" or "Co rok".
 - **People:** a 0.625rem dot beside each name. With nobody named, the text is "cała rodzina" without dots. A shared event reads "udostępnia rodzina" and that family's name, and shows title and date only.
 - **Cancelled:** title and time are struck through in soft ink, with a red "Odwołane" under the title. The block stays in its place.
-- **Empty day:** one soft line, "Nic nie zapisano na ten dzień."
+- **Empty day:** one soft line, "Nic nie zapisano na ten dzień." In a calendar without a single event, a grey block invites to add the first one instead.
+- **Not loaded:** a red sentence under the grid with "Spróbuj ponownie"; a day is never called empty before its events are known.
 - In the day plan blocks are not tappable; in search results they are, and darken on hover.
 
 ### "Potem" List
-Up to six next events after the selected day, as rows without a background: a large day numeral over a short month name, then the title and a soft line with time and people. Tapping a row opens that day.
+Up to six next events after the selected day, as rows without a background: a large day numeral over a short month name, then the title and a soft line with time and people. Tapping a row opens that day. "Pokaż więcej" unfolds the list when there is more. Dates outside the current year show the year, here and in the day's heading.
 
 ### Member Chips
 Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto new lines. Selected: the chip fills with the Member's color, text turns white, and a check replaces the dot. "Cała rodzina" comes first, is the default, and fills with ink.
@@ -313,6 +315,7 @@ Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto 
 ### Form Fields
 White, outlined, rounded 0.75rem, with a soft label above in plain words ("Co się dzieje?", "Kiedy?", "O której?"). The title field is 3.5rem high; the rest use the 48px minimum. Focus: blue border and outline.
 - **Error:** red border and outline, focus moves to the field, and a red sentence says what to do: "Wpisz nazwę, żeby zapisać wydarzenie."
+- **Hours:** "O której?" alone at first, with "Bez godziny: cały dzień" beside it. Once it is filled in, "Do której? (jeśli wiadomo)" and "Cały dzień" appear.
 - **Rare fields** (place, note, repeat, "Tylko dla mnie") are folded under "Więcej: miejsce, notatka, powtarzanie".
 - **Form bar:** "Anuluj" on the left and "Zapisz" on the right, sticky at the top.
 

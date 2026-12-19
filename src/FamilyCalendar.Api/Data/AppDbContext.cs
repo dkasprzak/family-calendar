@@ -1,4 +1,5 @@
 using FamilyCalendar.Api.Accounts;
+using FamilyCalendar.Api.Events;
 using FamilyCalendar.Api.Families;
 using FamilyCalendar.Api.Login;
 using FamilyCalendar.Api.Sessions;
@@ -13,6 +14,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Family> Families => Set<Family>();
 
     public DbSet<Member> Members => Set<Member>();
+
+    /// <summary>For writing. To show Events, read <see cref="EventVisibility.EventsVisibleTo"/>.</summary>
+    public DbSet<Event> Events => Set<Event>();
 
     public DbSet<LoginRequest> LoginRequests => Set<LoginRequest>();
 
@@ -35,6 +39,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             member.HasOne<Family>().WithMany().HasForeignKey(m => m.FamilyId).OnDelete(DeleteBehavior.Cascade);
             member.HasOne<Account>().WithMany().HasForeignKey(m => m.AccountId).OnDelete(DeleteBehavior.SetNull);
             member.HasIndex(m => new { m.FamilyId, m.AccountId }).IsUnique();
+        });
+
+        model.Entity<Event>(calendarEvent =>
+        {
+            calendarEvent.Property(e => e.Title).HasMaxLength(Event.MaxTitleLength);
+            calendarEvent.Property(e => e.Place).HasMaxLength(Event.MaxPlaceLength);
+            calendarEvent.Property(e => e.Note).HasMaxLength(Event.MaxNoteLength);
+            calendarEvent.HasOne<Family>().WithMany().HasForeignKey(e => e.FamilyId).OnDelete(DeleteBehavior.Cascade);
+            calendarEvent.HasOne<Member>().WithMany().HasForeignKey(e => e.AuthorId).OnDelete(DeleteBehavior.NoAction);
+            calendarEvent.HasIndex(e => new { e.FamilyId, e.Date });
         });
 
         model.Entity<LoginRequest>(login =>
