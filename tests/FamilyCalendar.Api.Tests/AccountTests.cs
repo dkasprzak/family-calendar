@@ -78,4 +78,57 @@ public sealed class AccountTests(PostgresServer postgres)
         await phone.Post("/api/families", new { id = Guid.NewGuid(), name = "Nowakowie", memberName = "Krysia" });
         Assert.Equal("ready", await tablet.Status());
     }
+
+    [Fact]
+    public async Task A_new_account_has_the_standard_text_size()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+
+        await device.CreateAccount("krysia@example.com");
+
+        Assert.Equal("standard", (await device.Me()).GetProperty("textSize").GetString());
+    }
+
+    [Fact]
+    public async Task A_chosen_text_size_holds_on_every_device_of_the_account()
+    {
+        await using var app = new TestApp(postgres);
+        var phone = app.NewDevice();
+        await phone.CreateFamily("krysia@example.com");
+
+        var response = await phone.Put("/api/account/text-size", new { textSize = "extraLarge" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var tablet = app.NewDevice();
+        await tablet.LogIn("krysia@example.com");
+        Assert.Equal("extraLarge", (await tablet.Me()).GetProperty("textSize").GetString());
+    }
+
+    [Theory]
+    [InlineData("huge")]
+    [InlineData(null)]
+    public async Task Only_the_four_text_sizes_can_be_chosen(string? textSize)
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        await device.CreateAccount("krysia@example.com");
+
+        var response = await device.Put("/api/account/text-size", new { textSize });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("standard", (await device.Me()).GetProperty("textSize").GetString());
+    }
+
+    [Fact]
+    public async Task Choosing_a_text_size_needs_an_account()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        await device.LogIn("krysia@example.com");
+
+        var response = await device.Put("/api/account/text-size", new { textSize = "large" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }

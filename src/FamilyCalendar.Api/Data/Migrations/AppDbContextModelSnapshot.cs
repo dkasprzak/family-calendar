@@ -39,6 +39,11 @@ namespace FamilyCalendar.Api.Data.Migrations
                     b.Property<DateTimeOffset>("HealthDataConsentAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("TextSize")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")

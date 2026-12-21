@@ -1,12 +1,17 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupWorker } from 'msw/browser'
-import type { CalendarEvent, FamilyNeeded, Found, Me, Person, Ready } from '../src/api'
+import { hasAccount, type CalendarEvent, type FamilyNeeded, type Found, type Me, type Person, type Ready, type TextSize } from '../src/api'
 
 export const worker = setupWorker()
 
 export const loggedOut: Me = { status: 'loggedOut' }
 export const consentNeeded: Me = { status: 'consentNeeded', email: 'krysia@example.com' }
-export const familyNeeded: FamilyNeeded = { status: 'familyNeeded', email: 'krysia@example.com', families: [] }
+export const familyNeeded: FamilyNeeded = {
+  status: 'familyNeeded',
+  email: 'krysia@example.com',
+  textSize: 'standard',
+  families: [],
+}
 /** In the order the API hands them out. */
 const colors = ['raspberry', 'teal', 'rust', 'green', 'violet', 'magenta', 'olive', 'brown'] as const
 
@@ -20,6 +25,7 @@ const person = (name: string, position: number): Person => ({
 export const familyOf = (...names: [string, ...string[]]): Ready => ({
   status: 'ready',
   email: 'krysia@example.com',
+  textSize: 'standard',
   families: [
     {
       id: 'f1',
@@ -59,6 +65,8 @@ export function startFakeApi(initial: Me) {
     found: {} as Partial<Record<string, Found>>,
     /** The body of every request to create an Event, failed ones included. */
     eventRequests: [] as Record<string, unknown>[],
+    /** The body of every request to choose a text size, failed ones included. */
+    textSizeRequests: [] as Record<string, unknown>[],
     /** The body of every request to add a Member, failed ones included. */
     memberRequests: [] as Record<string, unknown>[],
     /** Replace to make an endpoint fail with this status. */
@@ -69,6 +77,8 @@ export function startFakeApi(initial: Me) {
     eventsHeldBy: undefined as Promise<void> | undefined,
     /** Set to a promise to keep searches waiting for it. */
     searchesHeldBy: undefined as Promise<void> | undefined,
+    /** Set to a promise to keep the next requests to choose a text size waiting for it. */
+    textSizesHeldBy: undefined as Promise<void> | undefined,
     set me(value: Me) {
       me = value
     },
@@ -120,6 +130,7 @@ export function startFakeApi(initial: Me) {
     post('/api/families', (body) => {
       me = {
         ...ready,
+        textSize: me.status === 'familyNeeded' ? me.textSize : ready.textSize,
         families: [
           {
             id: 'f1',
@@ -180,6 +191,16 @@ export function startFakeApi(initial: Me) {
       const renamed = (member: Person) => (member.id === params.id ? { ...member, name } : member)
       setMembers(members().map(renamed))
       state.events = state.events.map((event) => ({ ...event, concerns: event.concerns.map(renamed) }))
+      return noContent()
+    }),
+    http.put('/api/account/text-size', async ({ request }) => {
+      const body = (await request.json()) as { textSize: TextSize }
+      state.textSizeRequests.push(body)
+      // Decided when the request arrives, so that a test can let one request fail and the next succeed.
+      const failure = state.failures['/api/account/text-size']
+      await state.textSizesHeldBy
+      if (failure) return problem(failure)
+      if (hasAccount(me)) me = { ...me, textSize: body.textSize }
       return noContent()
     }),
     post('/api/logout', () => {

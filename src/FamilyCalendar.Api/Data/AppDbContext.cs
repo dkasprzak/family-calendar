@@ -30,6 +30,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             account.Property(a => a.Email).HasMaxLength(EmailAddress.MaxLength);
             account.HasIndex(a => a.Email).IsUnique();
+            account.Property(a => a.TextSize).HasConversion<string>().HasMaxLength(20);
         });
 
         model.Entity<Family>(family => family.Property(f => f.Name).HasMaxLength(Family.MaxNameLength));

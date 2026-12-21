@@ -24,7 +24,19 @@
   accent-color: var(--blue);
 }
 
-/* The person's text size multiplies the one set in their phone. */
+/* The person's text size multiplies the one set in their phone. DESIGN.md: The Four Sizes Rule. */
+html[data-text-size='small'] {
+  --font-scale: 0.875;
+}
+
+html[data-text-size='large'] {
+  --font-scale: 1.2;
+}
+
+html[data-text-size='extraLarge'] {
+  --font-scale: 1.45;
+}
+
 html {
   font-size: calc(100% * var(--font-scale, 1));
   -webkit-text-size-adjust: 100%;
@@ -178,7 +190,8 @@ form {
   outline: 1px solid var(--red);
 }
 
-.checkbox label {
+.checkbox label,
+.choice label {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -186,7 +199,8 @@ form {
   padding: 0.75rem 0;
 }
 
-.checkbox input {
+.checkbox input,
+.choice input {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
@@ -234,7 +248,8 @@ form {
 }
 
 .button:focus-visible,
-.checkbox input:focus-visible {
+.checkbox input:focus-visible,
+.choice input:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -821,6 +836,18 @@ form {
 
 .settings h2 {
   font-size: 1.125rem;
+}
+
+/* One of a few options, each a whole row to tap. */
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.choice label {
+  align-items: center;
+  padding: 0.5rem 0;
 }
 
 .people {

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import type { MyFamily } from '../api'
+import type { MyFamily, TextSize } from '../api'
 import { MembersScreen } from '../MembersScreen'
 import { SettingsScreen } from '../SettingsScreen'
 import { AddEventForm } from './AddEventForm'
@@ -8,7 +8,9 @@ import { monthOf, type Day, type Month } from './dates'
 import { useToday } from './useToday'
 
 /** Switches between the Calendar, the form for a new event, the settings and the Members, and remembers which day is being viewed. */
-export function CalendarScreen({ families, email }: { families: [MyFamily, ...MyFamily[]]; email: string }) {
+type Props = { families: [MyFamily, ...MyFamily[]]; email: string; textSize: TextSize }
+
+export function CalendarScreen({ families, email, textSize }: Props) {
   const today = useToday()
   // Null follows today, also past midnight.
   const [viewed, setViewed] = useState<{ day: Day; month: Month } | null>(null)
@@ -31,6 +33,7 @@ export function CalendarScreen({ families, email }: { families: [MyFamily, ...My
       <SettingsScreen
         family={family}
         email={email}
+        textSize={textSize}
         onBack={() => setScreen('calendar')}
         onMembers={family.member.role === 'owner' ? () => setScreen('members') : undefined}
       />

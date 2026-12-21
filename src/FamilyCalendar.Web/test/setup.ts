@@ -13,4 +13,5 @@ afterEach(() => {
   worker.resetHandlers()
   vi.useRealTimers()
   document.documentElement.style.removeProperty('--font-scale')
+  delete document.documentElement.dataset.textSize
 })

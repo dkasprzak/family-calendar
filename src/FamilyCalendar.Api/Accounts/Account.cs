@@ -13,4 +13,7 @@ public sealed class Account
 
     /// <summary>When the person agreed to the processing of health data.</summary>
     public required DateTimeOffset HealthDataConsentAt { get; init; }
+
+    /// <summary>Chosen once for every device the person logs in on.</summary>
+    public TextSize TextSize { get; set; } = TextSize.Standard;
 }

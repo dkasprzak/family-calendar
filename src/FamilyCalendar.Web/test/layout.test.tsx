@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { Me } from '../src/api'
+import { hasAccount, type Me, type TextSize } from '../src/api'
 import { anEvent, consentNeeded, familyNeeded, familyOf, loggedOut, startFakeApi } from './fakeApi'
 import { openApp, type Screen } from './openApp'
 
@@ -91,6 +91,18 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
 ]
 
 const scales = [0.875, 1, 1.2, 1.45]
+const textSizeAt: Record<number, TextSize> = { 0.875: 'small', 1: 'standard', 1.2: 'large', 1.45: 'extraLarge' }
+
+/**
+ * Makes the text this many times larger: with an Account through its own text size, which the returned `me` carries,
+ * and without one as if the phone were set so.
+ */
+function scaleText(me: Me, scale: number): Me {
+  if (hasAccount(me)) return { ...me, textSize: textSizeAt[scale]! }
+  document.documentElement.style.setProperty('--font-scale', String(scale))
+  return me
+}
+
 const months = [
   'Grudzień',
   'Styczeń',
@@ -109,13 +121,12 @@ const months = [
 const cases = screens.flatMap((screen) => scales.map((scale) => [...screen, scale] as const))
 
 test.for(cases)('%s fits a 360 px phone', async ([, me, path, reach, scale]) => {
-  const api = startFakeApi(me)
+  const api = startFakeApi(scaleText(me, scale))
   api.events = events
   api.found['lekarz październik'] = {
     upcoming: [...events, anEvent({ ...long, date: '2027-10-30' })],
     past: [anEvent({ ...long, date: '2025-10-30' })],
   }
-  document.documentElement.style.setProperty('--font-scale', String(scale))
   const screen = await openApp(path)
   await expect.element(screen.getByRole('heading', { level: 1 })).toBeVisible()
   await reach(screen)
@@ -126,8 +137,7 @@ test.for(cases)('%s fits a 360 px phone', async ([, me, path, reach, scale]) => 
 const grids = ['calendar', 'new event'].flatMap((where) => scales.map((scale) => [where, scale] as const))
 
 test.for(grids)('every month of the year fits in the %s at text size %f', async ([where, scale]) => {
-  startFakeApi(bigFamily).events = events
-  document.documentElement.style.setProperty('--font-scale', String(scale))
+  startFakeApi(scaleText(bigFamily, scale)).events = events
   const screen = await openApp()
   if (where === 'new event') await screen.getByRole('button', { name: 'Dodaj' }).click()
 
@@ -160,7 +170,7 @@ function expectToFit(scale: number) {
   expect(parseFloat(getComputedStyle(document.documentElement).fontSize)).toBeCloseTo(16 * scale)
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
 
-  const targets = [...document.querySelectorAll('button, a, label:has(input), input:not([type=checkbox]), textarea')]
+  const targets = [...document.querySelectorAll('button, a, label:has(input), input:not([type=checkbox], [type=radio]), textarea')]
   expect(targets.length).toBeGreaterThan(0)
   for (const target of targets) {
     const { width, height, left, right } = target.getBoundingClientRect()

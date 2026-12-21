@@ -240,7 +240,7 @@ Dots follow one fixed Member order in every cell, so a person keeps the same rel
 ### Named Rules
 **The When First Rule.** In search results the date and time come before the title and are the largest type on the screen. Nothing else on that screen may match their size.
 
-**The Four Sizes Rule.** The user picks "Mała" (0.875), "Standardowa" (1), "Duża" (1.2) or "Bardzo duża" (1.45), stored per account, and this multiplies the root font size. Set type in `rem`, and check every layout at 360px on all four steps.
+**The Four Sizes Rule.** The user picks "Mała" (0.875), "Standardowa" (1), "Duża" (1.2) or "Bardzo duża" (1.45), stored per account, and this multiplies the root font size, which follows the text size set on the phone (`<meta name="text-scale">`). Without an Account, the phone's size alone holds. Set type in `rem`, and check every layout at 360px on all four steps.
 
 Dates, times and grid numerals use tabular figures. Times are written without a leading zero ("8:15"). Text is in sentence case.
 
@@ -323,7 +323,7 @@ Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto 
 ### Family Block and Settings
 **Family block:** the last thing on the main screen, a grey block (Fill, rounded 0.75rem, no shadow) with the family's name and "Ustawienia" with a gear. Everything sits on the left, because "Dodaj" floats over the right side while the page scrolls, and "Dodaj" comes to rest below the block.
 
-**Ustawienia:** one screen in sections split by a thin line. "Rodzina: <name>" lists every Member with their dot, then "Zmień członków rodziny" for an Owner. "Konto" has "Wyloguj się" opposite its heading and the e-mail below. Text size (#7) and the Calendar Feed (#16) add their own sections here.
+**Ustawienia:** one screen in sections split by a thin line. "Rodzina: <name>" lists every Member with their dot, then "Zmień członków rodziny" for an Owner. "Rozmiar tekstu" lists the four sizes as radio rows, each a whole 48px row; a choice takes effect at once, so the person sees it before leaving, and comes back with a red sentence if it could not be saved. "Konto" has "Wyloguj się" opposite its heading and the e-mail below. The Calendar Feed (#16) adds its own section here.
 
 **Icons in text buttons:** "Ustawienia" (gear), "Wróć" (arrow) and "Wyloguj się" (door) lead with an icon; the word always stays.
 
@@ -342,7 +342,7 @@ Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto 
 ### Open, Not Decided
 Do not treat today's behavior here as a rule.
 - **Multi-day bar.** Its color when an event concerns several Members is undecided; neutral is proposed.
-- **Not designed yet:** the save confirmation, the text size setting, event editing and cancelling, a dark theme, and wide screens.
+- **Not designed yet:** the save confirmation, event editing and cancelling, a dark theme, and wide screens.
 
 ## Do's and Don'ts
 

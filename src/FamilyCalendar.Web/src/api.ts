@@ -14,8 +14,11 @@ export type MyFamily = {
   members: Person[]
 }
 
-export type FamilyNeeded = { status: 'familyNeeded'; email: string; families: [] }
-export type Ready = { status: 'ready'; email: string; families: [MyFamily, ...MyFamily[]] }
+/** How large the person wants text, on every device; it multiplies the size set on their phone. */
+export type TextSize = 'small' | 'standard' | 'large' | 'extraLarge'
+
+export type FamilyNeeded = { status: 'familyNeeded'; email: string; textSize: TextSize; families: [] }
+export type Ready = { status: 'ready'; email: string; textSize: TextSize; families: [MyFamily, ...MyFamily[]] }
 
 /** Dates are "2026-12-18" and hours "10:00:00", as a calendar and a clock in Warsaw show them. */
 export type CalendarEvent = {
@@ -37,6 +40,10 @@ export type Found = { upcoming: CalendarEvent[]; past: CalendarEvent[] }
 
 /** Who is using this device and what they still have to do before the Calendar. */
 export type Me = { status: 'loggedOut' } | { status: 'consentNeeded'; email: string } | FamilyNeeded | Ready
+
+/** Somebody whose Account exists, so that it carries their text size. */
+export const hasAccount = (me: Me | undefined): me is FamilyNeeded | Ready =>
+  me?.status === 'familyNeeded' || me?.status === 'ready'
 
 /** The API answered, but not with a success. */
 export class ApiError extends Error {
@@ -85,5 +92,6 @@ export const api = {
     (await send(`/api/events/search?${new URLSearchParams({ q: query })}`)).json(),
   createEvent: (event: CalendarEvent) =>
     post('/api/events', { ...event, concerns: event.concerns.map(({ id }) => id) }),
+  chooseTextSize: (textSize: TextSize) => sendBody('PUT', '/api/account/text-size', { textSize }),
   logOut: () => post('/api/logout'),
 }

@@ -11,6 +11,8 @@ public static class AccountEndpoints
 {
     private sealed record CreateAccountBody(bool? IsAtLeast16, bool? ConsentsToHealthData);
 
+    private sealed record ChooseTextSizeBody(TextSize? TextSize);
+
     /// <summary>What the person still has to do before they see the Calendar.</summary>
     private enum MeStatus
     {
@@ -25,6 +27,7 @@ public static class AccountEndpoints
         string? Email = null,
         DateTimeOffset? AgeConfirmedAt = null,
         DateTimeOffset? HealthDataConsentAt = null,
+        TextSize? TextSize = null,
         IReadOnlyList<MyFamily>? Families = null);
 
     private sealed record MyFamily(Guid Id, string Name, MyMember Member, IReadOnlyList<VisibleMember> Members);
@@ -35,6 +38,7 @@ public static class AccountEndpoints
     {
         api.MapGet("/me", GetMe).AllowAnonymous();
         api.MapPost("/logout", LogOut).AllowAnonymous();
+        api.MapPut("/account/text-size", ChooseTextSize);
     }
 
     /// <summary>The one thing a device can do with a confirmed email but no Account yet.</summary>
@@ -74,12 +78,27 @@ public static class AccountEndpoints
             account.Email,
             account.AgeConfirmedAt,
             account.HealthDataConsentAt,
+            account.TextSize,
             families);
     }
 
     private static async Task<IResult> LogOut(SessionStore sessions, HttpContext http)
     {
         await sessions.EndAsync(http);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> ChooseTextSize(
+        ChooseTextSizeBody body, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    {
+        if (body.TextSize is not { } textSize || !Enum.IsDefined(textSize))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["textSize"] = ["Required."] });
+        }
+
+        var accountId = principal.FindAccountId()!.Value;
+        await db.Accounts.Where(a => a.Id == accountId)
+            .ExecuteUpdateAsync(set => set.SetProperty(a => a.TextSize, textSize), ct);
         return Results.NoContent();
     }
 

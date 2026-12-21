@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { hasAccount } from './api'
 import { CalendarScreen } from './calendar/CalendarScreen'
 import { forgetEvents } from './calendar/events'
 import { ConsentScreen } from './ConsentScreen'
@@ -7,6 +8,7 @@ import { CreateFamilyScreen } from './CreateFamilyScreen'
 import { LinkScreen } from './login/LinkScreen'
 import { LoginScreen } from './login/LoginScreen'
 import { meQuery } from './me'
+import { useTextSizeOnScreen } from './textSize'
 import { Button } from './ui/Button'
 import { Screen } from './ui/Screen'
 
@@ -20,6 +22,7 @@ export function App() {
   useEffect(() => {
     if (isLoggedOut) forgetEvents(client)
   }, [isLoggedOut, client])
+  useTextSizeOnScreen(hasAccount(me.data) ? me.data.textSize : undefined)
 
   if (linkToken !== null) {
     const leave = () => {
@@ -48,6 +51,6 @@ export function App() {
     case 'familyNeeded':
       return <CreateFamilyScreen />
     case 'ready':
-      return <CalendarScreen families={me.data.families} email={me.data.email} />
+      return <CalendarScreen families={me.data.families} email={me.data.email} textSize={me.data.textSize} />
   }
 }
