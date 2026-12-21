@@ -45,13 +45,13 @@ public sealed class SearchTests(PostgresServer postgres)
     }
 
     [Fact]
-    public async Task A_trip_under_way_is_still_coming_and_ends_the_past_once_over()
+    public async Task A_multi_day_event_under_way_is_still_coming_and_ends_the_past_once_over()
     {
         await using var app = new TestApp(postgres);
         var device = app.NewDevice();
         var familyId = await device.CreateFamily("krysia@example.com");
-        await AddTrip(device, familyId, "Wyjazd w góry", "2026-12-16", "2026-12-18");
-        await AddTrip(device, familyId, "Wyjazd nad morze", "2026-12-10", "2026-12-17");
+        await AddMultiDay(device, familyId, "Wyjazd w góry", "2026-12-16", "2026-12-18");
+        await AddMultiDay(device, familyId, "Wyjazd nad morze", "2026-12-10", "2026-12-17");
         await Add(device, familyId, "Wyjazd na jeden dzień", "2026-12-12");
 
         var (upcoming, past) = await Search(device, "wyjazd");
@@ -66,12 +66,12 @@ public sealed class SearchTests(PostgresServer postgres)
     [InlineData("luty")]
     [InlineData("marzec", false)]
     [InlineData("listopad", false)]
-    public async Task A_trip_is_found_by_every_month_it_lasts_in(string month, bool isFound = true)
+    public async Task A_multi_day_event_is_found_by_every_month_it_lasts_in(string month, bool isFound = true)
     {
         await using var app = new TestApp(postgres);
         var device = app.NewDevice();
         var familyId = await device.CreateFamily("krysia@example.com");
-        await AddTrip(device, familyId, "Wyjazd", "2026-12-27", "2027-02-02");
+        await AddMultiDay(device, familyId, "Wyjazd", "2026-12-27", "2027-02-02");
 
         Assert.Equal(isFound ? ["Wyjazd"] : [], (await Search(device, month)).Upcoming);
     }
@@ -302,7 +302,7 @@ public sealed class SearchTests(PostgresServer postgres)
         return (Titles("upcoming"), Titles("past"));
     }
 
-    private static async Task AddTrip(TestDevice device, Guid familyId, string title, string date, string endDate)
+    private static async Task AddMultiDay(TestDevice device, Guid familyId, string title, string date, string endDate)
     {
         var response = await device.Post("/api/events", new { id = Guid.NewGuid(), familyId, title, date, endDate });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

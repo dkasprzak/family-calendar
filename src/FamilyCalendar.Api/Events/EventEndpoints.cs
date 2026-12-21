@@ -131,14 +131,14 @@ public static class EventEndpoints
             errors["date"] = ["Required."];
         }
 
-        var lastsDays = body.EndDate is not null && body.EndDate != body.Date;
-        if (lastsDays && body.EndDate < body.Date)
+        var isMultiDay = body.EndDate is not null && body.EndDate != body.Date;
+        if (isMultiDay && body.EndDate < body.Date)
         {
             errors["endDate"] = ["Must not be earlier than the date."];
         }
-        else if (lastsDays && body.StartTime is not null)
+        else if (isMultiDay && body.StartTime is not null)
         {
-            errors["startTime"] = ["An event of several days takes whole days."];
+            errors["startTime"] = ["A Multi-day Event takes whole days."];
         }
 
         if (body.EndTime is not null && (body.StartTime is null || body.EndTime <= body.StartTime))

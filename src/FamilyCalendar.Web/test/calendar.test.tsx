@@ -142,7 +142,7 @@ test('at most four dots fit under a date and the rest is a number', async () => 
 
 const neutral = 'rgb(85, 97, 109)'
 
-/** The pieces of the bars a day shows, from the lowest; together the pieces of one trip make its bar. */
+/** The pieces of the bars a day shows, from the lowest; together the pieces of one Multi-day Event make its bar. */
 const bars = (screen: Screen, name: RegExp) =>
   [...day(screen, name).element().querySelectorAll<HTMLElement>('.bar')].map((bar) => ({
     color: getComputedStyle(bar).backgroundColor,
@@ -151,7 +151,7 @@ const bars = (screen: Screen, name: RegExp) =>
     ends: parseFloat(getComputedStyle(bar).borderTopRightRadius) > 0,
   }))
 
-test('a trip under way is in the plan of each of its days, with its last day, and not in "Potem"', async () => {
+test('a Multi-day Event under way is in the plan of each of its days, with its last day, and not in "Potem"', async () => {
   const api = startFakeApi(ready)
   api.events = [
     anEvent({ title: 'Wyjazd', date: '2026-12-17', endDate: '2026-12-20' }),
@@ -174,7 +174,7 @@ test('a trip under way is in the plan of each of its days, with its last day, an
   await expect.element(plan(screen).getByText('Wyjazd')).not.toBeInTheDocument()
 })
 
-test('a trip is one bar across its days instead of dots, also past the end of a week and a month', async () => {
+test('a Multi-day Event is one bar across its days instead of dots, also past the end of a week and a month', async () => {
   const family = familyOf('Krysia', 'Zosia')
   const api = startFakeApi(family)
   api.events = [anEvent({ title: 'Obóz', date: '2026-12-26', endDate: '2027-01-02', concerns: people(family, 'Zosia') })]
@@ -202,7 +202,7 @@ test('a trip is one bar across its days instead of dots, also past the end of a 
   expect(bars(screen, /^niedziela, 3 stycznia/)).toEqual([])
 })
 
-test('two trips at once are two bars, each at its own height, in a neutral color for several people', async () => {
+test('two Multi-day Events at once are two bars, each at its own height, in a neutral color for several people', async () => {
   const family = familyOf('Krysia', 'Zosia', 'Antek')
   const api = startFakeApi(family)
   api.events = [

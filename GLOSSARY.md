@@ -52,6 +52,10 @@ _Avoid_: Hidden, personal
 Event lub pojedyncze Occurrence, które się nie odbędzie, ale pozostaje widoczne w kalendarzu jako odwołane. Usunięcie to co innego: służy do pomyłek i nie zostawia śladu.
 _Avoid_: Deleted, inactive
 
+**Multi-day Event** (Kilkudniowe):
+Event, który trwa od pierwszego do ostatniego dnia, zawsze całymi dniami, bez godzin; to jeden wpis, nie osobny Event na każdy dzień.
+_Avoid_: Trip, long event, span, range
+
 **Recurring Event** (Cykliczne):
 Event powtarzający się co tydzień lub co rok.
 _Avoid_: Series, repeat

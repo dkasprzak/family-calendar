@@ -209,7 +209,7 @@ Dots follow one fixed Member order in every cell, so a person keeps the same rel
 ### Neutral
 - **Ground** (`ground`): the page, sticky bars and form fields.
 - **Ink** (`ink`): main text, the ring of a shared event's dot, and the selected "Cała rodzina" chip.
-- **Soft Ink** (`soft`): secondary text, field labels, placeholders, weekday names, the month buttons, struck-through text, and the bar of a trip of several people.
+- **Soft Ink** (`soft`): secondary text, field labels, placeholders, weekday names, the month buttons, struck-through text, and the bar of a Multi-day Event of several people.
 - **Past Grey** (`past`): numerals of past days and of days that cannot be picked.
 - **Field Border** (`field-border`): the 1px outline of form fields.
 - **Cancelled Dot** (`cancelled-dot`): the grid dot of a Cancelled Event.
@@ -289,7 +289,7 @@ Plain and labelled; blue only where something happens.
 ### Search
 A grey pill with a magnifier and the placeholder "Szukaj, np. lekarz". On focus it turns white with a 2px inner blue ring. "Wyczyść" appears beside it as soon as there is text. Results start at the third character.
 - **Result:** a tappable event block: date and time ("12 stycznia, 8:15" or "12 stycznia, cały dzień", with the year unless it is this one); weekday and distance ("Wtorek, za 25 dni"); title; people; place; note. Tapping opens that day in the grid.
-- **A trip:** all of its days answer, "27 grudnia – 2 stycznia 2027" or "27–30 grudnia". One under way counts as coming, reads "Trwa, koniec pojutrze" in place of the weekday, and opens today.
+- **A Multi-day Event:** all of its days answer, "27 grudnia – 2 stycznia 2027" or "27–30 grudnia". One under way counts as coming, reads "Trwa, koniec pojutrze" in place of the weekday, and opens today.
 - **Above the results:** a plain count of all of them, "4 wydarzenia", at title size.
 - **Order:** from today on, the nearest first; then, under the heading "Minione", the past, the latest first.
 - **Nothing found:** "Nie ma takiego wydarzenia", then "Spróbuj krótszego słowa, imienia albo nazwy miesiąca."
@@ -299,15 +299,15 @@ The familiar month, used both to browse and to pick a date in the form.
 - **Header:** month and year on the left; neighbouring months on the right as a chevron with a short name ("lis", "sty"). The buttons are at least 48px wide and the header items sit 6px apart, so the longest month name fits on one line. A horizontal swipe also changes the month.
 - **Day states:** default ink; past grey; today in deep blue on a tint circle; selected in white on a blue circle, which also wins over today; hover on a grey circle.
 - **Dots:** one per Member with something that day, 2px apart. A whole-family event shows every Member's dot. A shared event from another family adds a hollow ink ring; a Cancelled Event adds one grey dot in place of its Members' dots.
-- **Multi-day events:** one continuous bar across the days they cover, never repeated dots. The bar lies at the foot of the date, 4px high, under the dots of that day. Pieces of neighbouring days meet with no gap; a rounded end, 3px in from the edge, marks the real first or last day, and a flat end at the edge of the grid says the trip goes on into the next week or month. Trips at the same time get lanes 2px apart, the longer one lowest, and each keeps its lane from its first day to its last within the month on screen (another month may give it another lane); a lane freed by a trip that ended is taken by the next one. At most two lanes fit; a third trip at once shows the dots of its people instead.
-- **Bar color:** the Member's color when the trip concerns exactly one person; neutral Soft Ink when it concerns several people or the whole family, because one hue cannot stand for several people. The names are one tap away in the day plan, as with dots.
+- **Multi-day Events:** one continuous bar across the days they cover, never repeated dots. The bar lies at the foot of the date, 4px high, under the dots of that day. Pieces of neighbouring days meet with no gap; a rounded end, 3px in from the edge, marks the real first or last day, and a flat end at the edge of the grid says the Multi-day Event goes on into the next week or month. Multi-day Events at the same time get lanes 2px apart, the longer one lowest, and each keeps its lane from its first day to its last within the month on screen (another month may give it another lane); a lane freed by a Multi-day Event that ended is taken by the next one. At most two lanes fit; a third Multi-day Event at once shows the dots of its people instead.
+- **Bar color:** the Member's color when the Multi-day Event concerns exactly one person; neutral Soft Ink when it concerns several people or the whole family, because one hue cannot stand for several people. The names are one tap away in the day plan, as with dots.
 - **Limit:** at most four dots under a date; the rest become a count, for example "+2" (decided after the prototype). The count is Soft Ink, weight 500, at most 12px; beside it the dots are 6px and 1px apart, so that full days next to each other stay separate at 360px.
 - **In the form:** the same grid with the same dots, so free days are visible. Past days are disabled and the button for the previous month is hidden in the current month.
 
 ### Event Blocks
 Grey rounded blocks, one per event, stacked 0.5rem apart.
 - **Order:** title; time and people; place; note; then "Tylko dla mnie", "Co tydzień" or "Co rok".
-- **A trip:** stands in the plan of each of its days, its time being all of them: "27 grudnia – 2 stycznia 2027, cała rodzina". The same text stands wherever an event's time is given.
+- **A Multi-day Event:** stands in the plan of each of its days, its time being all of them: "27 grudnia – 2 stycznia 2027, cała rodzina". The same text stands wherever an event's time is given.
 - **People:** a 0.625rem dot beside each name. With nobody named, the text is "cała rodzina" without dots. A shared event reads "udostępnia rodzina" and that family's name, and shows title and date only.
 - **Cancelled:** title and time are struck through in soft ink, with a red "Odwołane" under the title. The block stays in its place.
 - **Empty day:** one soft line, "Nic nie zapisano na ten dzień." In a calendar without a single event, a grey block invites to add the first one instead.
@@ -315,7 +315,7 @@ Grey rounded blocks, one per event, stacked 0.5rem apart.
 - In the day plan blocks are not tappable; in search results they are, and darken on hover.
 
 ### "Potem" List
-Up to six next events that start after the selected day, as rows without a background; a trip under way is in the day plan instead, so it is never listed twice: a large day numeral over a short month name, then the title and a soft line with time and people. Tapping a row opens that day. "Pokaż więcej" unfolds the list when there is more. Dates outside the current year show the year, here and in the day's heading.
+Up to six next events that start after the selected day, as rows without a background; a Multi-day Event under way is in the day plan instead, so it is never listed twice: a large day numeral over a short month name, then the title and a soft line with time and people. Tapping a row opens that day. "Pokaż więcej" unfolds the list when there is more. Dates outside the current year show the year, here and in the day's heading.
 
 ### Member Chips
 Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto new lines. Selected: the chip fills with the Member's color, text turns white, and a check replaces the dot. "Cała rodzina" comes first with a people icon, is the default, and fills with ink. Choosing a person clears it; clearing the last person brings it back. Check, icon and dot take the same space, so that chips never move under the finger. In the form they stand between the name and the date.
@@ -335,7 +335,7 @@ Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto 
 - **Text rows** (name, place, note): a small soft label above the text, inside the row; at least 4rem high.
 - **Hour rows:** label on the left, value on the right in deep blue, because a tap changes it. "Godzina" starts as "Cały dzień". Once an hour is picked, the row reads "Godzina od", "Godzina do" appears with "Dodaj", and "Zmień na cały dzień" stands below the block.
 - **Date:** the chosen date over the month grid, without a question above it.
-- **Several days:** under the grid, a row "Do kiedy" reads "Ten sam dzień" and opens the phone's date picker, which offers no day before the first. Once a later day is picked, the chosen date reads "27 grudnia – 2 stycznia 2027", the hour rows go away, because several days are whole days, and "Zmień na jeden dzień" stands below the row. A day before the first is pointed out: "Wybierz dzień nie wcześniejszy niż początek."
+- **Multi-day Event:** under the grid, a row "Do kiedy" reads "Ten sam dzień" and opens the phone's date picker, which offers no day before the first. Once a later day is picked, the chosen date reads "27 grudnia – 2 stycznia 2027", the hour rows go away, because a Multi-day Event takes whole days, and "Zmień na jeden dzień" stands below the row. A day before the first is pointed out: "Wybierz dzień nie wcześniejszy niż początek."
 - **Rare fields** (place, note, later repeat and "Tylko dla mnie") wait behind "Dodaj miejsce lub notatkę".
 - **Focus:** like the search, the row turns white with a 2px inner blue ring.
 - **Error:** the ring is red, focus moves to the row, and a red sentence inside it says what to do: "Wpisz nazwę, żeby zapisać wydarzenie."

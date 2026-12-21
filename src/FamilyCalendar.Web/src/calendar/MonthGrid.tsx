@@ -36,7 +36,7 @@ type Props = {
 const weekdays = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd']
 const minSwipe = 60
 const maxDots = 4
-/** More bars would not fit under a date; an event of several days beyond them shows the dots of its people instead. */
+/** More bars would not fit under a date; a Multi-day Event beyond them shows the dots of its people instead. */
 const maxBars = 2
 
 export function MonthGrid({
@@ -114,7 +114,7 @@ export function MonthGrid({
             >
               <span className="number">{dayNumber(day)}</span>
               {dotted && <Dots people={busyPeople(dotted, families)} />}
-              {!!barsOnDay?.length && <Bars day={day} longEvents={barsOnDay} lanes={lanes} />}
+              {!!barsOnDay?.length && <Bars day={day} multiDayEvents={barsOnDay} lanes={lanes} />}
             </button>
           )
         })}
@@ -137,23 +137,23 @@ function Dots({ people }: { people: Person[] }) {
 }
 
 /**
- * Gives each event of several days the lowest of the bars under a date that is free on all of its days, so that a bar
+ * Gives each Multi-day Event the lowest of the bars under a date that is free on all of its days, so that a bar
  * keeps its height from its first day to its last. Only those that fit get one.
  */
 function lanesOf(events: CalendarEvent[]): Map<string, number> {
-  const longEvents = events
+  const multiDayEvents = events
     .filter((event) => event.endDate)
     // The longer one first, so that it lies at the bottom.
     .sort((a, b) => a.date.localeCompare(b.date) || lastDayOf(b).localeCompare(lastDayOf(a)))
   /** The last day taken in each lane. */
   const taken: Day[] = []
   const lanes = new Map<string, number>()
-  for (const longEvent of longEvents) {
-    const free = taken.findIndex((last) => last < longEvent.date)
+  for (const multiDayEvent of multiDayEvents) {
+    const free = taken.findIndex((last) => last < multiDayEvent.date)
     const lane = free === -1 ? taken.length : free
     if (lane >= maxBars) continue
-    taken[lane] = lastDayOf(longEvent)
-    lanes.set(longEvent.id, lane)
+    taken[lane] = lastDayOf(multiDayEvent)
+    lanes.set(multiDayEvent.id, lane)
   }
   return lanes
 }
@@ -163,20 +163,20 @@ function lanesOf(events: CalendarEvent[]): Map<string, number> {
  * a rounded end is where the event really starts or ends, and a flat one where the week or the month cuts it.
  * The color is that of the one person whom the event concerns; with more people, or the whole family, it is neutral.
  */
-function Bars({ day, longEvents, lanes }: { day: Day; longEvents: CalendarEvent[]; lanes: Map<string, number> }) {
-  const inLanes = Array.from({ length: Math.max(...longEvents.map(({ id }) => lanes.get(id)!)) + 1 }, (_, lane) =>
-    longEvents.find(({ id }) => lanes.get(id) === lane),
+function Bars({ day, multiDayEvents, lanes }: { day: Day; multiDayEvents: CalendarEvent[]; lanes: Map<string, number> }) {
+  const inLanes = Array.from({ length: Math.max(...multiDayEvents.map(({ id }) => lanes.get(id)!)) + 1 }, (_, lane) =>
+    multiDayEvents.find(({ id }) => lanes.get(id) === lane),
   )
   return (
     <span className="bars" aria-hidden>
-      {inLanes.map((longEvent, lane) =>
-        longEvent ? (
+      {inLanes.map((multiDayEvent, lane) =>
+        multiDayEvent ? (
           <span
-            key={longEvent.id}
-            className={['bar', longEvent.date === day && 'starts', lastDayOf(longEvent) === day && 'ends']
+            key={multiDayEvent.id}
+            className={['bar', multiDayEvent.date === day && 'starts', lastDayOf(multiDayEvent) === day && 'ends']
               .filter(Boolean)
               .join(' ')}
-            style={longEvent.concerns.length === 1 ? colorOf(longEvent.concerns[0]!) : undefined}
+            style={multiDayEvent.concerns.length === 1 ? colorOf(multiDayEvent.concerns[0]!) : undefined}
           />
         ) : (
           <span key={`free-${lane}`} className="lane" />

@@ -59,7 +59,7 @@ test('the date and hour are the largest text of the results', async () => {
   for (const other of others) expect(size(other), other.outerHTML).toBeLessThan(size(answers[0]!))
 })
 
-test('a trip answers with all of its days, and one under way says when it ends and opens today', async () => {
+test('a Multi-day Event answers with all of its days, and one under way says when it ends and opens today', async () => {
   const api = startFakeApi(ready)
   api.events = [
     anEvent({ title: 'Wyjazd w góry', date: '2026-12-16', endDate: '2026-12-20' }),

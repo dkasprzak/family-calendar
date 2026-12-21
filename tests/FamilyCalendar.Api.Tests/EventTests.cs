@@ -48,7 +48,7 @@ public sealed class EventTests(PostgresServer postgres)
     }
 
     [Fact]
-    public async Task A_trip_is_one_event_that_ends_on_a_later_day()
+    public async Task A_multi_day_event_is_one_event_that_ends_on_a_later_day()
     {
         await using var app = new TestApp(postgres);
         var device = app.NewDevice();
@@ -131,7 +131,7 @@ public sealed class EventTests(PostgresServer postgres)
     }
 
     [Fact]
-    public async Task A_trip_belongs_to_every_day_it_lasts_but_starts_only_once()
+    public async Task A_multi_day_event_belongs_to_every_day_it_lasts_but_starts_only_once()
     {
         await using var app = new TestApp(postgres);
         var device = app.NewDevice();
@@ -147,7 +147,7 @@ public sealed class EventTests(PostgresServer postgres)
         Assert.Empty(await device.EventTitles("?from=2027-01-03"));
         Assert.Empty(await device.EventTitles("?to=2026-12-26"));
         Assert.Equal(["Wyjazd", "Sylwester"], await device.EventTitles("?from=2026-12-28&to=2026-12-31"));
-        // What is still ahead of somebody on 28 December: the trip is already under way.
+        // What is still ahead of somebody on 28 December: the Multi-day Event is already under way.
         Assert.Equal(["Sylwester"], await device.EventTitles("?startingFrom=2026-12-29"));
         Assert.Equal(["Wyjazd", "Sylwester"], await device.EventTitles("?startingFrom=2026-12-27&take=5"));
     }
@@ -178,8 +178,8 @@ public sealed class EventTests(PostgresServer postgres)
 
     [Theory]
     [InlineData("2026-12-26", null, "endDate")]
-    [InlineData("2027-01-02", "10:00", "startTime")] // An event of several days takes whole days.
-    public async Task A_trip_cannot_end_before_it_starts_nor_have_hours(
+    [InlineData("2027-01-02", "10:00", "startTime")] // A Multi-day Event takes whole days.
+    public async Task A_multi_day_event_cannot_end_before_it_starts_nor_have_hours(
         string endDate, string? startTime, string wrongField)
     {
         await using var app = new TestApp(postgres);

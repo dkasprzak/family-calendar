@@ -66,7 +66,7 @@ const hour = (time: string) => time.slice(0, 5).replace(/^0/, '')
 export const hours = ({ startTime, endTime }: CalendarEvent) =>
   startTime && (endTime ? `${hour(startTime)}–${hour(endTime)}` : hour(startTime))
 
-/** "8:15–9:00", "Cały dzień" or, for an event of several days, all of them: "27 grudnia – 2 stycznia 2027". */
+/** "8:15–9:00", "Cały dzień" or, for a Multi-day Event, all of its days: "27 grudnia – 2 stycznia 2027". */
 export const when = (event: CalendarEvent, today: Day) =>
   event.endDate ? daysTitle(event.date, event.endDate, today) : (hours(event) ?? 'Cały dzień')
 

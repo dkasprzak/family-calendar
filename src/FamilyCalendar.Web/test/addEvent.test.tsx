@@ -125,7 +125,7 @@ test('an end before the start and a half-typed hour are pointed out', async () =
   await expect.element(plan(screen).getByText('Cały dzień, cała rodzina')).toBeVisible()
 })
 
-test('a trip of several days is one event, of whole days, shown with its last day', async () => {
+test('a Multi-day Event is one event, of whole days, shown with its last day', async () => {
   const api = startFakeApi(ready)
   const screen = await openForm()
   await screen.getByLabelText('Nazwa').fill('Wyjazd')
@@ -137,7 +137,7 @@ test('a trip of several days is one event, of whole days, shown with its last da
 
   await end.fill('2027-01-02')
   await expect.element(screen.getByText('27 grudnia – 2 stycznia 2027', { exact: true })).toBeVisible()
-  // Several days are whole days.
+  // A Multi-day Event takes whole days.
   await expect.element(screen.getByLabelText(/^Godzina/)).not.toBeInTheDocument()
   await save(screen).click()
 
@@ -146,7 +146,7 @@ test('a trip of several days is one event, of whole days, shown with its last da
   expect(api.eventRequests[0]).toMatchObject({ date: '2026-12-27', endDate: '2027-01-02', startTime: null, endTime: null })
 })
 
-test('a saved trip is in every month it lasts in, even when the calendar cannot be refreshed', async () => {
+test('a saved Multi-day Event is in every month it lasts in, even when the calendar cannot be refreshed', async () => {
   const api = startFakeApi(ready)
   const screen = await openForm()
   await screen.getByLabelText('Nazwa').fill('Ferie')

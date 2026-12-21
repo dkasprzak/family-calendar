@@ -17,7 +17,7 @@ const events = [
     anEvent({ ...long, date, concerns: big.families[0].members.slice(0, 3) }),
   ),
   ...['2026-12-19', '2026-12-20', '2026-12-21', '2027-10-31'].map((date) => anEvent({ title: 'Wigilia', date })),
-  // Two trips at once, across the end of a week and of a month, beside a day full of dots.
+  // Two Multi-day Events at once, across the end of a week and of a month, beside a day full of dots.
   anEvent({ ...long, startTime: null, endTime: null, date: '2026-12-18', endDate: '2027-01-03' }),
   anEvent({ title: unbroken, date: '2026-12-20', endDate: '2027-02-02', concerns: big.families[0].members.slice(1, 2) }),
   anEvent({ title: unbroken, date: '2026-12-21', endDate: '2026-12-22' }),
@@ -93,7 +93,7 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
     },
   ],
   [
-    'new event of several days',
+    'new Multi-day Event',
     bigFamily,
     '/',
     async (s) => {

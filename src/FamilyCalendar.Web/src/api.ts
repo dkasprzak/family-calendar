@@ -27,7 +27,7 @@ export type CalendarEvent = {
   title: string
   /** The first day. */
   date: string
-  /** The last day of an event that lasts several days, which has no hours; null means one day. */
+  /** The last day of a Multi-day Event, which has no hours; null means one day. */
   endDate: string | null
   /** Null means the whole day. */
   startTime: string | null

@@ -32,7 +32,7 @@ export function AddEventForm({ family, initialDay, today, onCancel, onSaved }: P
   const [title, setTitle] = useState('')
   const [concerned, setConcerned] = useState<string[]>([])
   const [chosenDay, setChosenDay] = useState(initialDay)
-  /** The last day of an event of several days, or empty for one day. */
+  /** The last day of a Multi-day Event, or empty for one day. */
   const [endDate, setEndDate] = useState('')
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
@@ -43,8 +43,8 @@ export function AddEventForm({ family, initialDay, today, onCancel, onSaved }: P
   // Past days are not offered, also when the form stays open past midnight.
   const date = chosenDay < today ? today : chosenDay
   const isEndTooEarly = !!endDate && endDate < date
-  // Several days are whole days, so the hours are put aside.
-  const lastsDays = endDate > date
+  // A Multi-day Event takes whole days, so the hours are put aside.
+  const isMultiDay = endDate > date
 
   const [viewedMonth, setViewedMonth] = useState(monthOf(date))
   const month = viewedMonth < monthOf(today) ? monthOf(today) : viewedMonth
@@ -66,8 +66,8 @@ export function AddEventForm({ family, initialDay, today, onCancel, onSaved }: P
     const found: Errors = {}
     if (!title.trim()) found.title = 'Wpisz nazwę, żeby zapisać wydarzenie.'
     if (isEndTooEarly) found.endDate = endDateError
-    // The hours of an event of several days are not on the screen, so they do not count.
-    if (!lastsDays) {
+    // The hours of a Multi-day Event are not on the screen, so they do not count.
+    if (!isMultiDay) {
       // A half-typed hour reads as empty, which would silently save an all-day event.
       if (start.current?.validity.badInput) found.startTime = 'Wpisz godzinę i minuty, np. 10:00.'
       if (end.current?.validity.badInput) found.endTime = 'Wpisz godzinę i minuty, np. 11:00.'
@@ -82,10 +82,10 @@ export function AddEventForm({ family, initialDay, today, onCancel, onSaved }: P
         familyId: family.id,
         title: title.trim(),
         date,
-        endDate: lastsDays ? endDate : null,
-        startTime: (!lastsDays && startTime) || null,
+        endDate: isMultiDay ? endDate : null,
+        startTime: (!isMultiDay && startTime) || null,
         // Without a start the end is not on the screen, so it does not count.
-        endTime: (!lastsDays && startTime && endTime) || null,
+        endTime: (!isMultiDay && startTime && endTime) || null,
         place: place.trim() || null,
         note: note.trim() || null,
         concerns: family.members.filter((member) => concerned.includes(member.id)),
@@ -126,7 +126,7 @@ export function AddEventForm({ family, initialDay, today, onCancel, onSaved }: P
         <ConcernsField members={family.members} value={concerned} onChange={setConcerned} />
         <div role="group" aria-label="Data">
           <p className="chosen-day" aria-live="polite">
-            {lastsDays ? daysTitle(date, endDate, today) : dayTitle(date, today)}
+            {isMultiDay ? daysTitle(date, endDate, today) : dayTitle(date, today)}
           </p>
           <MonthGrid
             heading="h2"
@@ -167,7 +167,7 @@ export function AddEventForm({ family, initialDay, today, onCancel, onSaved }: P
             </Button>
           )}
         </div>
-        {!lastsDays && (
+        {!isMultiDay && (
           <div className="days-or-hours" ref={hours} tabIndex={-1} role="group" aria-label="Pora wydarzenia">
             <Cells>
               <PickerCell

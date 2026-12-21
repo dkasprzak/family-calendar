@@ -22,7 +22,7 @@ public sealed class Event
     /// <summary>The first day.</summary>
     public required DateOnly Date { get; set; }
 
-    /// <summary>The last day of an Event that lasts several days, which then has no hours; null means one day.</summary>
+    /// <summary>The last day of a Multi-day Event, which has no hours; null means one day.</summary>
     public DateOnly? EndDate { get; set; }
 
     /// <summary>Null means the whole day.</summary>
