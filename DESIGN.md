@@ -204,7 +204,7 @@ A Family hands the colors out in this order, as people are added, and a Member k
 Dots follow one fixed Member order in every cell, so a person keeps the same relative place.
 
 ### Status
-- **Alert Red** (`red`): the word "Odwołane" in event blocks, and the border and message of an invalid field. It is never a Member color.
+- **Alert Red** (`red`): the word "Odwołane" in event blocks, the border and message of an invalid field, and a menu action that takes something away ("Unieważnij zaproszenie"). It is never a Member color.
 
 ### Neutral
 - **Ground** (`ground`): the page, sticky bars and form fields.
@@ -261,11 +261,12 @@ Dates, times and grid numerals use tabular figures. Times are written without a 
 Flat. Depth comes from grey blocks on white, not from shadows. Sticky bars are solid white, without a line or shadow.
 
 ### Shadow Vocabulary
-- **Floating action** (`box-shadow: 0 4px 12px rgb(31 41 51 / .24)`): "Dodaj" only, because it floats above scrolling content.
+- **Floating action** (`box-shadow: 0 4px 12px rgb(31 41 51 / .24)`): "Dodaj", because it floats above scrolling content.
+- **Menu** (`box-shadow: 0 8px 24px rgb(31 41 51 / .14), 0 2px 6px rgb(31 41 51 / .08)`): a person's open menu on the Members Screen, which floats over the rows below it.
 - **Search focus** (`box-shadow: inset 0 0 0 2px #2563eb`): an inner focus ring, not elevation.
 
 ### Named Rules
-**The One Shadow Rule.** Only "Dodaj" casts a shadow, because only "Dodaj" floats.
+**The One Shadow Rule.** Only what floats casts a shadow: "Dodaj", and a menu while it is open.
 
 ### Motion
 Changing the month slides the new grid in by 2rem from the side it comes from, fading from 0.3 opacity (220ms, `cubic-bezier(.2, .8, .2, 1)`). The day circle changes color in 150ms. With reduced motion, both are off. Nothing else moves.
@@ -322,7 +323,7 @@ Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto 
 
 ### Members Screen
 "Członkowie rodziny" opens from "Zmień członków rodziny" in Ustawienia, for an Owner only, and "Wróć" leads back there. "Wróć" at the top left; one row per person with dot, name and, at the right, three dots that open that person's menu; below, "Nowa osoba" asks for nothing but a name.
-- **The menu:** a white list below the dots, framed by a 1px Field Border line and rounded 0.75rem, with no shadow; each action is a whole 48px row in Ink, grey on hover. "Zmień imię" turns the row into a field with "Zapisz" and "Anuluj". For somebody without an Account the menu adds "Zaproś", or "Nowy link" and "Unieważnij zaproszenie" while a link works. A tap elsewhere or Escape closes it, and the focus goes back to the dots.
+- **The menu:** a white card below the dots, rounded 1rem, with a 1px Fill Hover line and the Menu shadow, as wide as its longest action. Each action is a whole 48px row, rounded 0.625rem and grey on hover, with a 20px outline icon in Soft Ink before a word in Ink at weight 500: a pencil for "Zmień imię", a paper plane for "Zaproś", a link for "Nowy link". "Unieważnij zaproszenie" takes something away, so it stands last, under a thin line, in Alert Red with a crossed-out circle. While the menu is open, its dots stay on a grey circle. "Zmień imię" turns the row into a field with "Zapisz" and "Anuluj". For somebody without an Account the menu adds "Zaproś", or "Nowy link" and "Unieważnij zaproszenie" while a link works. A tap elsewhere or Escape closes it, and the focus goes back to the dots.
 - **Invites:** under the name of somebody without an Account, a soft line says "Nie korzysta jeszcze z aplikacji." or "Zaproszenie ważne do 25 grudnia.", so the Owner sees who was invited without opening anything. A new link replaces the one before.
 - **The link:** shown once, right after it is made, in a read-only field "Link dla: <name>" with the hint "Działa 7 dni i tylko raz." Below: "Udostępnij" (the phone's share sheet, where there is one) as the filled button, "Kopiuj link" and "Gotowe".
 

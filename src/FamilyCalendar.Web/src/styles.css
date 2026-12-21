@@ -948,8 +948,8 @@ form {
   margin-right: -0.75rem;
 }
 
-/* A person's actions: three dots, and below them a short list, framed by a line instead of a shadow, which only
-   "Dodaj" casts (DESIGN.md). */
+/* A person's actions: three dots, and below them a short list that floats over the page, so it casts the soft
+   shadow of floating things (DESIGN.md). */
 .menu {
   position: relative;
   flex: none;
@@ -959,6 +959,12 @@ form {
   color: var(--soft);
 }
 
+/* While its menu is open, the dots stay marked, so it is clear whose menu it is. */
+.menu-button[aria-expanded='true'] {
+  background: var(--fill);
+  color: var(--ink);
+}
+
 .menu-list {
   position: absolute;
   top: 100%;
@@ -966,23 +972,50 @@ form {
   z-index: 2;
   display: flex;
   flex-direction: column;
+  gap: 0.125rem;
+  /* As wide as the longest action, wrapping only where the screen ends. */
+  width: max-content;
   min-width: 12rem;
   max-width: calc(100vw - 2rem);
-  padding: 0.25rem 0;
-  border: 1px solid var(--field-border);
-  border-radius: 0.75rem;
+  margin-top: 0.25rem;
+  padding: 0.375rem;
+  border: 1px solid var(--fill-hover);
+  border-radius: 1rem;
   background: var(--ground);
+  box-shadow: 0 8px 24px rgb(31 41 51 / 0.14), 0 2px 6px rgb(31 41 51 / 0.08);
 }
 
 .menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   min-height: var(--target);
-  padding: 0 1rem;
+  padding: 0 0.75rem;
   border: 0;
+  border-radius: 0.625rem;
   background: none;
   color: var(--ink);
   font: inherit;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
+}
+
+.menu-list .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--soft);
+}
+
+.menu-list .destructive,
+.menu-list .destructive .icon {
+  color: var(--red);
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 0.25rem 0.5rem;
+  background: var(--fill-hover);
 }
 
 .menu-list button:hover {

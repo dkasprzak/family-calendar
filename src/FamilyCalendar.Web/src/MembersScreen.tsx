@@ -102,6 +102,7 @@ function MemberRow({ family, member, invitable }: MemberRowProps) {
           items={[
             {
               label: 'Zmień imię',
+              icon: 'pencil',
               onSelect: () => {
                 setName(member.name)
                 setIsEditing(true)

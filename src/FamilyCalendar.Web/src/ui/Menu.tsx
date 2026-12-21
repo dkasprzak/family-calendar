@@ -1,7 +1,13 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { Icon } from '../calendar/Icon'
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
+import { Icon, type IconShape } from '../calendar/Icon'
 
-export type MenuItem = { label: string; onSelect: () => void }
+export type MenuItem = {
+  label: string
+  icon: IconShape
+  /** Takes something away: it stands last, below a line, in red. */
+  isDestructive?: boolean
+  onSelect: () => void
+}
 
 type Props = {
   /** Says what the menu is about to someone who cannot see it, e.g. "Więcej: Zosia". */
@@ -68,18 +74,22 @@ export function Menu({ label, items, ref }: Props) {
       {isOpen && (
         <div ref={list} id={id} role="menu" aria-label={label} className="menu-list" onKeyDown={move}>
           {items.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              onClick={() => {
-                close({ refocus: true })
-                item.onSelect()
-              }}
-            >
-              {item.label}
-            </button>
+            <Fragment key={item.label}>
+              {item.isDestructive && <div role="separator" className="menu-separator" />}
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className={item.isDestructive ? 'destructive' : undefined}
+                onClick={() => {
+                  close({ refocus: true })
+                  item.onSelect()
+                }}
+              >
+                <Icon shape={item.icon} />
+                {item.label}
+              </button>
+            </Fragment>
           ))}
         </div>
       )}

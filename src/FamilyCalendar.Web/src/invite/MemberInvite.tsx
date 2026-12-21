@@ -33,15 +33,18 @@ export function useMemberInvite({ familyId, familyName, member, invitable }: Pro
   if (!invitable) return { actions: [], status: null }
 
   const { activeUntil } = invitable
-  const make = {
+  const make: MenuItem = {
     label: activeUntil ? 'Nowy link' : 'Zaproś',
+    icon: activeUntil ? 'link' : 'send',
     onSelect: () => {
       revoke.reset()
       create.mutate(member.id, { onSuccess: (made) => setLink(made.link) })
     },
   }
-  const takeBack = {
+  const takeBack: MenuItem = {
     label: 'Unieważnij zaproszenie',
+    icon: 'ban',
+    isDestructive: true,
     onSelect: () => {
       create.reset()
       revoke.mutate(member.id)
