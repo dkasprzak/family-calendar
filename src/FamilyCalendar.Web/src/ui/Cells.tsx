@@ -45,15 +45,16 @@ export function LongTextCell({ label, hint, onChange, ...textarea }: CellProps<'
   )
 }
 
-type TimeCellProps = Omit<CellProps<'input'>, 'value' | 'defaultValue'> & {
-  /** "10:00", or empty. */
+type PickerCellProps = Omit<CellProps<'input'>, 'value' | 'defaultValue' | 'type'> & {
+  type: 'time' | 'date'
+  /** "10:00" or "2026-12-27", or empty. */
   value: string
-  /** Stands where the hour would be; phones would show "--:--" or, like the iPhone, nothing. */
+  /** Stands where the value would be; phones would show "--:--" or, like the iPhone, nothing. */
   whenEmpty: string
 }
 
-/** An hour opposite its label; a tap anywhere in the row opens the phone's own picker. */
-export function TimeCell({ label, whenEmpty, value, error, onChange, ...input }: TimeCellProps) {
+/** An hour or a day opposite its label; a tap anywhere in the row opens the phone's own picker. */
+export function PickerCell({ label, whenEmpty, value, error, onChange, ...input }: PickerCellProps) {
   const id = useId()
   const cell = useRef<HTMLDivElement>(null)
   // Not a controlled input: React would keep the current hour in the HTML attribute, and that is what "Reset"
@@ -70,7 +71,6 @@ export function TimeCell({ label, whenEmpty, value, error, onChange, ...input }:
         {...input}
         {...problem(id, error)}
         {...(!error && !value && { 'aria-describedby': `${id}-empty` })}
-        type="time"
         id={id}
         onChange={(event) => onChange(event.target.value)}
       />

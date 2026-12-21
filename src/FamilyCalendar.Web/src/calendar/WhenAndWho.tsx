@@ -1,12 +1,13 @@
 import { Fragment } from 'react'
 import type { CalendarEvent } from '../api'
 import { PersonName } from '../ui/Person'
-import { hoursOrAllDay, wholeFamily } from './events'
+import type { Day } from './dates'
+import { when, wholeFamily } from './events'
 
 /** Reads the same as `whenAndWhoText`, with a dot beside each name. */
-export const WhenAndWho = ({ event }: { event: CalendarEvent }) => (
+export const WhenAndWho = ({ event, today }: { event: CalendarEvent; today: Day }) => (
   <>
-    {hoursOrAllDay(event)}, <Who event={event} />
+    {when(event, today)}, <Who event={event} />
   </>
 )
 

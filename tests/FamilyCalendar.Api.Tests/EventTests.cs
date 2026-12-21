@@ -21,7 +21,7 @@ public sealed class EventTests(PostgresServer postgres)
         Assert.Equal("Okulista", saved.GetProperty("title").GetString());
         Assert.Equal("2027-01-12", saved.GetProperty("date").GetString());
         Assert.Equal(familyId, saved.GetProperty("familyId").GetGuid());
-        foreach (var optional in (string[])["startTime", "endTime", "place", "note"])
+        foreach (var optional in (string[])["endDate", "startTime", "endTime", "place", "note"])
         {
             Assert.Equal(JsonValueKind.Null, saved.GetProperty(optional).ValueKind);
         }
@@ -45,6 +45,39 @@ public sealed class EventTests(PostgresServer postgres)
         Assert.Equal("11:00:00", saved.GetProperty("endTime").GetString());
         Assert.Equal("ul. Lipowa 3", saved.GetProperty("place").GetString());
         Assert.Equal("Wziąć okulary.", saved.GetProperty("note").GetString());
+    }
+
+    [Fact]
+    public async Task A_trip_is_one_event_that_ends_on_a_later_day()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+
+        var response = await device.Post("/api/events", new
+        {
+            id = Guid.NewGuid(), familyId, title = "Wyjazd", date = "2026-12-27", endDate = "2027-01-02",
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var saved = Assert.Single(await device.Events());
+        Assert.Equal("2026-12-27", saved.GetProperty("date").GetString());
+        Assert.Equal("2027-01-02", saved.GetProperty("endDate").GetString());
+    }
+
+    [Fact]
+    public async Task An_event_that_ends_on_its_own_day_lasts_one_day()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+
+        await device.Post("/api/events", new
+        {
+            id = Guid.NewGuid(), familyId, title = "Imieniny", date = "2026-12-27", endDate = "2026-12-27",
+        });
+
+        Assert.Equal(JsonValueKind.Null, Assert.Single(await device.Events()).GetProperty("endDate").ValueKind);
     }
 
     [Theory]
@@ -97,6 +130,28 @@ public sealed class EventTests(PostgresServer postgres)
         Assert.Equal(HttpStatusCode.BadRequest, (await device.Get("/api/events?from=jutro")).StatusCode);
     }
 
+    [Fact]
+    public async Task A_trip_belongs_to_every_day_it_lasts_but_starts_only_once()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        await Add(device, familyId, "Sylwester", "2026-12-31");
+        await device.Post("/api/events", new
+        {
+            id = Guid.NewGuid(), familyId, title = "Wyjazd", date = "2026-12-27", endDate = "2027-01-02",
+        });
+
+        Assert.Equal(["Wyjazd"], await device.EventTitles("?from=2027-01-01&to=2027-01-31"));
+        Assert.Equal(["Wyjazd"], await device.EventTitles("?from=2027-01-02&to=2027-01-02"));
+        Assert.Empty(await device.EventTitles("?from=2027-01-03"));
+        Assert.Empty(await device.EventTitles("?to=2026-12-26"));
+        Assert.Equal(["Wyjazd", "Sylwester"], await device.EventTitles("?from=2026-12-28&to=2026-12-31"));
+        // What is still ahead of somebody on 28 December: the trip is already under way.
+        Assert.Equal(["Sylwester"], await device.EventTitles("?startingFrom=2026-12-29"));
+        Assert.Equal(["Wyjazd", "Sylwester"], await device.EventTitles("?startingFrom=2026-12-27&take=5"));
+    }
+
     [Theory]
     [InlineData("  ", "2027-01-12", null, null, "title")]
     [InlineData(null, "2027-01-12", null, null, "title")]
@@ -113,6 +168,28 @@ public sealed class EventTests(PostgresServer postgres)
 
         var response = await device.Post(
             "/api/events", new { id = Guid.NewGuid(), familyId, title, date, startTime, endTime });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(wrongField, Assert.Single(problem.RootElement.GetProperty("errors").EnumerateObject()).Name);
+        Assert.Empty(await device.Events());
+    }
+
+    [Theory]
+    [InlineData("2026-12-26", null, "endDate")]
+    [InlineData("2027-01-02", "10:00", "startTime")] // An event of several days takes whole days.
+    public async Task A_trip_cannot_end_before_it_starts_nor_have_hours(
+        string endDate, string? startTime, string wrongField)
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+
+        var response = await device.Post("/api/events", new
+        {
+            id = Guid.NewGuid(), familyId, title = "Wyjazd", date = "2026-12-27", endDate, startTime,
+        });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = JsonDocument.Parse(

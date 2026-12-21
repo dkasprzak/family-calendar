@@ -32,6 +32,7 @@ test('a title and a day are enough, and the day of the new event opens', async (
       familyId: 'f1',
       title: 'Okulista',
       date: '2027-01-12',
+      endDate: null,
       startTime: null,
       endTime: null,
       place: null,
@@ -122,6 +123,79 @@ test('an end before the start and a half-typed hour are pointed out', async () =
   await screen.getByRole('button', { name: 'Zmień na cały dzień' }).click()
   await save(screen).click()
   await expect.element(plan(screen).getByText('Cały dzień, cała rodzina')).toBeVisible()
+})
+
+test('a trip of several days is one event, of whole days, shown with its last day', async () => {
+  const api = startFakeApi(ready)
+  const screen = await openForm()
+  await screen.getByLabelText('Nazwa').fill('Wyjazd')
+  await screen.getByRole('button', { name: /^niedziela, 27 grudnia/ }).click()
+  const end = screen.getByLabelText('Do kiedy')
+  await expect.element(end).toHaveAccessibleDescription('Ten sam dzień')
+  await expect.element(end).toHaveAttribute('min', '2026-12-27')
+  await screen.getByLabelText('Godzina').fill('10:00')
+
+  await end.fill('2027-01-02')
+  await expect.element(screen.getByText('27 grudnia – 2 stycznia 2027', { exact: true })).toBeVisible()
+  // Several days are whole days.
+  await expect.element(screen.getByLabelText(/^Godzina/)).not.toBeInTheDocument()
+  await save(screen).click()
+
+  await expect.element(plan(screen).getByRole('heading', { name: /^Niedziela, 27 grudnia/ })).toBeVisible()
+  await expect.element(plan(screen).getByText('27 grudnia – 2 stycznia 2027, cała rodzina')).toBeVisible()
+  expect(api.eventRequests[0]).toMatchObject({ date: '2026-12-27', endDate: '2027-01-02', startTime: null, endTime: null })
+})
+
+test('a saved trip is in every month it lasts in, even when the calendar cannot be refreshed', async () => {
+  const api = startFakeApi(ready)
+  const screen = await openForm()
+  await screen.getByLabelText('Nazwa').fill('Ferie')
+  // Months already seen, of which the app keeps what it knows.
+  for (const month of ['styczeń', 'luty']) {
+    await screen.getByRole('button', { name: `Następny miesiąc: ${month}` }).click()
+    await expect.element(screen.getByRole('button', { name: /^\S+, 1 \S+: nic nie zapisano$/ })).toBeVisible()
+  }
+  await screen.getByRole('button', { name: /^Poprzedni miesiąc/ }).click()
+  await screen.getByRole('button', { name: /^Poprzedni miesiąc/ }).click()
+  await screen.getByRole('button', { name: /^środa, 30 grudnia/ }).click()
+  await screen.getByLabelText('Do kiedy').fill('2027-02-01')
+  api.failures['GET /api/events'] = 500
+  await save(screen).click()
+  await expect.element(plan(screen).getByText('Ferie')).toBeVisible()
+
+  for (const month of ['styczeń', 'luty']) {
+    await screen.getByRole('button', { name: `Następny miesiąc: ${month}` }).click()
+    await expect.element(screen.getByRole('button', { name: /^\S+, 1 \S+: Ferie/ })).toBeVisible()
+  }
+})
+
+test('the last day can be taken back, and cannot come before the first', async () => {
+  const api = startFakeApi(ready)
+  const screen = await openForm()
+  await screen.getByLabelText('Nazwa').fill('Wyjazd')
+  await screen.getByRole('button', { name: /^wtorek, 22 grudnia/ }).click()
+  const end = screen.getByLabelText('Do kiedy')
+  await end.fill('2026-12-24')
+  await screen.getByRole('button', { name: 'Zmień na jeden dzień' }).click()
+  await expect.element(end).toHaveValue('')
+  await expect.element(screen.getByLabelText('Godzina')).toBeVisible()
+
+  // The picker offers no earlier day, but a first day moved past the last one makes it so.
+  await end.fill('2026-12-24')
+  await screen.getByRole('button', { name: /^sobota, 26 grudnia/ }).click()
+  await expect.element(end).toHaveAccessibleDescription('Wybierz dzień nie wcześniejszy niż początek.')
+  await screen.getByRole('button', { name: /^wtorek, 22 grudnia/ }).click()
+  await end.fill('2026-12-20')
+  await save(screen).click()
+  await expect.element(end).toHaveAccessibleDescription('Wybierz dzień nie wcześniejszy niż początek.')
+  await expect.element(end).toHaveFocus()
+  expect(api.eventRequests).toEqual([])
+
+  await end.fill('2026-12-22')
+  await expect.element(end).not.toHaveAccessibleDescription('Wybierz dzień nie wcześniejszy niż początek.')
+  await save(screen).click()
+  await expect.element(plan(screen).getByText('Cały dzień, cała rodzina')).toBeVisible()
+  expect(api.eventRequests[0]).toMatchObject({ date: '2026-12-22', endDate: null })
 })
 
 test('the form shows busy days and does not offer past ones', async () => {

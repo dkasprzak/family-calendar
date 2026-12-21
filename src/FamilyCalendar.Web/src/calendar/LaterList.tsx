@@ -23,7 +23,7 @@ export function LaterList({ events, today, onOpen, onMore, isLoadingMore }: Prop
           <li key={event.id}>
             <button
               type="button"
-              aria-label={`${dayTitle(event.date, today)}: ${event.title}. ${whenAndWhoText(event)}`}
+              aria-label={`${dayTitle(event.date, today)}: ${event.title}. ${whenAndWhoText(event, today)}`}
               onClick={() => onOpen(event.date)}
             >
               <span className="date">
@@ -34,7 +34,7 @@ export function LaterList({ events, today, onOpen, onMore, isLoadingMore }: Prop
               <span className="what">
                 <span className="title">{event.title}</span>
                 <span className="soft">
-                  <WhenAndWho event={event} />
+                  <WhenAndWho event={event} today={today} />
                 </span>
               </span>
             </button>

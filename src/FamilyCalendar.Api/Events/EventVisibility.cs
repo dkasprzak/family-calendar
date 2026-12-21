@@ -14,6 +14,9 @@ public sealed class VisibleEvent
 
     public required DateOnly Date { get; init; }
 
+    /// <summary>Null means one day.</summary>
+    public required DateOnly? EndDate { get; init; }
+
     public required TimeOnly? StartTime { get; init; }
 
     public required TimeOnly? EndTime { get; init; }
@@ -41,6 +44,7 @@ public static class EventVisibility
             FamilyId = e.FamilyId,
             Title = e.Title,
             Date = e.Date,
+            EndDate = e.EndDate,
             StartTime = e.StartTime,
             EndTime = e.EndTime,
             Place = e.Place,

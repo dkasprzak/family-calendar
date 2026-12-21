@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { CalendarEvent } from '../api'
 import { dateTitle, distance, weekdayTitle, type Day } from './dates'
-import { hoursOrAllDay, searchQuery } from './events'
+import { isOn, lastDayOf, searchQuery, when } from './events'
 import { LoadError } from './LoadError'
 import { Who } from './WhenAndWho'
 
@@ -50,14 +50,18 @@ export function SearchResults({ query, today, onOpen }: Props) {
 }
 
 function Result({ event, today, onOpen }: { event: CalendarEvent; today: Day; onOpen: (day: Day) => void }) {
+  const isUnderWay = event.date < today && isOn(event, today)
   return (
     <li>
-      <button type="button" className="event" onClick={() => onOpen(event.date)}>
+      {/* One under way is in today's plan, which says more than its first day. */}
+      <button type="button" className="event" onClick={() => onOpen(isUnderWay ? today : event.date)}>
         <span className="answer">
-          {dateTitle(event.date, today)}, {hoursOrAllDay(event).toLowerCase()}
+          {event.endDate ? when(event, today) : `${dateTitle(event.date, today)}, ${when(event, today).toLowerCase()}`}
         </span>
         <span>
-          {weekdayTitle(event.date)}, {distance(event.date, today)}
+          {isUnderWay
+            ? `Trwa, koniec ${distance(lastDayOf(event), today)}`
+            : `${weekdayTitle(event.date)}, ${distance(event.date, today)}`}
         </span>
         <span className="title">{event.title}</span>
         <span className="when">

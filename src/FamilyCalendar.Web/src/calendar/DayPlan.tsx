@@ -59,7 +59,7 @@ export function DayPlan({ day, today, events, isNewCalendar, takeFocus, onToday 
             <li key={event.id} className="event">
               <h3>{event.title}</h3>
               <p className="when">
-                <WhenAndWho event={event} />
+                <WhenAndWho event={event} today={today} />
               </p>
               {event.place && <p className="soft">{event.place}</p>}
               {event.note && <p className="soft note">{event.note}</p>}

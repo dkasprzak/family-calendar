@@ -140,6 +140,92 @@ test('at most four dots fit under a date and the rest is a number', async () => 
   await expect.element(day(screen, /^poniedziałek, 21 grudnia/).getByText(/\+/)).not.toBeInTheDocument()
 })
 
+const neutral = 'rgb(85, 97, 109)'
+
+/** The pieces of the bars a day shows, from the lowest; together the pieces of one trip make its bar. */
+const bars = (screen: Screen, name: RegExp) =>
+  [...day(screen, name).element().querySelectorAll<HTMLElement>('.bar')].map((bar) => ({
+    color: getComputedStyle(bar).backgroundColor,
+    box: bar.getBoundingClientRect(),
+    starts: parseFloat(getComputedStyle(bar).borderTopLeftRadius) > 0,
+    ends: parseFloat(getComputedStyle(bar).borderTopRightRadius) > 0,
+  }))
+
+test('a trip under way is in the plan of each of its days, with its last day, and not in "Potem"', async () => {
+  const api = startFakeApi(ready)
+  api.events = [
+    anEvent({ title: 'Wyjazd', date: '2026-12-17', endDate: '2026-12-20' }),
+    anEvent({ title: 'Ferie', date: '2027-01-25', endDate: '2027-02-05' }),
+    anEvent({ title: 'Basen', date: '2026-12-21', startTime: '17:00:00' }),
+  ]
+  const screen = await openApp()
+
+  await expect.element(plan(screen).getByText('Wyjazd')).toBeVisible()
+  await expect.element(plan(screen).getByText('17–20 grudnia, cała rodzina')).toBeVisible()
+  await expect.element(later(screen).getByRole('listitem')).toHaveLength(2)
+  await expect.element(later(screen).getByText('Wyjazd')).not.toBeInTheDocument()
+  await expect
+    .element(later(screen).getByRole('button', { name: 'Poniedziałek, 25 stycznia 2027: Ferie. 25 stycznia – 5 lutego 2027, cała rodzina' }))
+    .toBeVisible()
+
+  await day(screen, /^niedziela, 20 grudnia/).click()
+  await expect.element(plan(screen).getByText('17–20 grudnia, cała rodzina')).toBeVisible()
+  await day(screen, /^poniedziałek, 21 grudnia/).click()
+  await expect.element(plan(screen).getByText('Wyjazd')).not.toBeInTheDocument()
+})
+
+test('a trip is one bar across its days instead of dots, also past the end of a week and a month', async () => {
+  const family = familyOf('Krysia', 'Zosia')
+  const api = startFakeApi(family)
+  api.events = [anEvent({ title: 'Obóz', date: '2026-12-26', endDate: '2027-01-02', concerns: people(family, 'Zosia') })]
+  const screen = await openApp()
+  await expect.element(day(screen, /^sobota, 26 grudnia: Obóz \(26 grudnia – 2 stycznia 2027\)$/)).toBeVisible()
+
+  const december = ['sobota, 26', 'niedziela, 27', 'poniedziałek, 28', 'wtorek, 29', 'środa, 30', 'czwartek, 31']
+  const pieces = december.map((name) => bars(screen, new RegExp(`^${name} grudnia`)))
+  expect(pieces.map((bar) => bar.length)).toEqual([1, 1, 1, 1, 1, 1])
+  const week = pieces.map(([bar]) => bar!)
+  const [saturday, sunday, monday] = [week[0]!, week[1]!, week[2]!]
+  expect(week.map(({ color }) => color)).toEqual(Array(6).fill(teal))
+  expect(dotColors(day(screen, /^sobota, 26 grudnia/))).toEqual([])
+  expect(bars(screen, /^piątek, 25 grudnia/)).toEqual([])
+  // Without a gap within the week, and with an open end where the week and the month go on.
+  expect(sunday.box.left).toBeCloseTo(saturday.box.right, 0)
+  expect(sunday.box.top).toBeCloseTo(saturday.box.top, 0)
+  expect([saturday.starts, saturday.ends, sunday.ends, monday.starts]).toEqual([true, false, false, false])
+  expect(week.at(-1)!.ends).toBe(false)
+
+  await screen.getByRole('button', { name: 'Następny miesiąc: styczeń' }).click()
+  const [friday] = bars(screen, /^piątek, 1 stycznia/)
+  const [last] = bars(screen, /^sobota, 2 stycznia/)
+  expect([friday!.starts, last!.ends]).toEqual([false, true])
+  expect(bars(screen, /^niedziela, 3 stycznia/)).toEqual([])
+})
+
+test('two trips at once are two bars, each at its own height, in a neutral color for several people', async () => {
+  const family = familyOf('Krysia', 'Zosia', 'Antek')
+  const api = startFakeApi(family)
+  api.events = [
+    anEvent({ title: 'Obóz', date: '2026-12-21', endDate: '2026-12-23', concerns: people(family, 'Zosia') }),
+    anEvent({ title: 'Wyjazd', date: '2026-12-22', endDate: '2026-12-24', concerns: people(family, 'Zosia', 'Antek') }),
+    anEvent({ title: 'Święta', date: '2026-12-24', endDate: '2026-12-26' }),
+    anEvent({ title: 'Basen', date: '2026-12-22', startTime: '17:00:00', concerns: people(family, 'Antek') }),
+  ]
+  const screen = await openApp()
+  await expect.element(day(screen, /^wtorek, 22 grudnia: Obóz \(21–23 grudnia\), Wyjazd \(22–24 grudnia\), 17:00 Basen$/)).toBeVisible()
+
+  const [obozMonday] = bars(screen, /^poniedziałek, 21 grudnia/)
+  const [obozTuesday, wyjazdTuesday] = bars(screen, /^wtorek, 22 grudnia/)
+  const [, wyjazdThursday] = bars(screen, /^czwartek, 24 grudnia/)
+  expect([obozMonday!.color, wyjazdTuesday!.color]).toEqual([teal, neutral])
+  expect(obozTuesday!.box.top).toBeCloseTo(obozMonday!.box.top, 0)
+  expect(wyjazdTuesday!.box.bottom).toBeLessThan(obozTuesday!.box.top)
+  expect(wyjazdThursday!.box.top).toBeCloseTo(wyjazdTuesday!.box.top, 0)
+  // Święta takes the lane Obóz has left.
+  expect(bars(screen, /^czwartek, 24 grudnia/)[0]!.box.top).toBeCloseTo(obozMonday!.box.top, 0)
+  expect(dotColors(day(screen, /^wtorek, 22 grudnia/))).toEqual([rust])
+})
+
 test('the month changes with labelled buttons, and "Dziś" leads back', async () => {
   startFakeApi(ready)
   const screen = await openApp()

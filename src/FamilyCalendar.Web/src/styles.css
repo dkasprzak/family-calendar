@@ -505,6 +505,37 @@ form {
   line-height: 1;
 }
 
+/* At the foot of the date, the lowest lane at the bottom, so that every piece of one bar is at the same height. */
+.days .bars {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  align-self: stretch;
+  margin-top: auto;
+  padding-bottom: 3px;
+}
+
+.days :is(.bar, .lane) {
+  height: 4px;
+}
+
+/* Pieces of neighbouring days meet; a real start or end is rounded and stands apart from another event in its lane. */
+.days .bar {
+  background: var(--person, var(--soft));
+}
+
+.days .bar.starts {
+  margin-left: 3px;
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+}
+
+.days .bar.ends {
+  margin-right: 3px;
+  border-top-right-radius: 2px;
+  border-bottom-right-radius: 2px;
+}
+
 .days button:is(.past, :disabled) {
   color: var(--past);
 }
@@ -924,7 +955,7 @@ form {
   gap: 0.5rem 1.5rem;
 }
 
-.hours:focus {
+.days-or-hours:focus {
   outline: none;
 }
 

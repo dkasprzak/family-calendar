@@ -40,9 +40,21 @@ public sealed class EventSearch
         string[] words =
         [
             .. WordsOf(found.Title), .. WordsOf(found.Place ?? ""), .. people.SelectMany(WordsOf),
-            .. Months[found.Date.Month - 1],
+            .. MonthsOf(found).SelectMany(month => Months[month - 1]),
         ];
         return _wanted.All(patterns => patterns.Any(p => words.Any(word => EverydayWords.Fits(word, p))));
+    }
+
+    /// <summary>Every month in which the Event lasts, from 1 to 12, each once.</summary>
+    private static IEnumerable<int> MonthsOf(VisibleEvent found)
+    {
+        var last = found.EndDate ?? found.Date;
+        var first = new DateOnly(found.Date.Year, found.Date.Month, 1);
+        // A year has all of them; counting further would only repeat them.
+        for (var month = first; month <= last && month < first.AddYears(1); month = month.AddMonths(1))
+        {
+            yield return month.Month;
+        }
     }
 
     /// <summary>Words in small letters without marks: "Łąka, 3" is "laka" and "3".</summary>

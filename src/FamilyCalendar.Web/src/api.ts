@@ -25,7 +25,10 @@ export type CalendarEvent = {
   id: string
   familyId: string
   title: string
+  /** The first day. */
   date: string
+  /** The last day of an event that lasts several days, which has no hours; null means one day. */
+  endDate: string | null
   /** Null means the whole day. */
   startTime: string | null
   endTime: string | null
@@ -82,8 +85,11 @@ export const api = {
     (await post(`/api/families/${familyId}/members`, member)).json(),
   renameMember: (familyId: string, { id, name }: { id: string; name: string }) =>
     sendBody('PUT', `/api/families/${familyId}/members/${id}`, { name }),
-  /** In the order they happen. */
-  events: async (query: { from?: string; to?: string; take?: number }): Promise<CalendarEvent[]> => {
+  /**
+   * In the order they start: those that last on a day from `from` to `to`, or with `startingFrom` only those that
+   * start on that day or later.
+   */
+  events: async (query: { from?: string; to?: string; startingFrom?: string; take?: number }): Promise<CalendarEvent[]> => {
     const params = new URLSearchParams(Object.entries(query).map(([name, value]) => [name, String(value)]))
     return (await send(`/api/events?${params}`)).json()
   },

@@ -44,6 +44,38 @@ public sealed class SearchTests(PostgresServer postgres)
         Assert.Equal(["Basen"], (await Search(device, "basen")).Past);
     }
 
+    [Fact]
+    public async Task A_trip_under_way_is_still_coming_and_ends_the_past_once_over()
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        await AddTrip(device, familyId, "Wyjazd w góry", "2026-12-16", "2026-12-18");
+        await AddTrip(device, familyId, "Wyjazd nad morze", "2026-12-10", "2026-12-17");
+        await Add(device, familyId, "Wyjazd na jeden dzień", "2026-12-12");
+
+        var (upcoming, past) = await Search(device, "wyjazd");
+
+        Assert.Equal(["Wyjazd w góry"], upcoming);
+        Assert.Equal(["Wyjazd nad morze", "Wyjazd na jeden dzień"], past);
+    }
+
+    [Theory]
+    [InlineData("grudzień")]
+    [InlineData("styczeń")]
+    [InlineData("luty")]
+    [InlineData("marzec", false)]
+    [InlineData("listopad", false)]
+    public async Task A_trip_is_found_by_every_month_it_lasts_in(string month, bool isFound = true)
+    {
+        await using var app = new TestApp(postgres);
+        var device = app.NewDevice();
+        var familyId = await device.CreateFamily("krysia@example.com");
+        await AddTrip(device, familyId, "Wyjazd", "2026-12-27", "2027-02-02");
+
+        Assert.Equal(isFound ? ["Wyjazd"] : [], (await Search(device, month)).Upcoming);
+    }
+
     [Theory]
     [InlineData("okulista")]
     [InlineData("oku")] // Still being typed.
@@ -268,6 +300,12 @@ public sealed class SearchTests(PostgresServer postgres)
         string?[] Titles(string group) =>
             [.. body.GetProperty(group).EnumerateArray().Select(e => e.GetProperty("title").GetString())];
         return (Titles("upcoming"), Titles("past"));
+    }
+
+    private static async Task AddTrip(TestDevice device, Guid familyId, string title, string date, string endDate)
+    {
+        var response = await device.Post("/api/events", new { id = Guid.NewGuid(), familyId, title, date, endDate });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     private static async Task Add(

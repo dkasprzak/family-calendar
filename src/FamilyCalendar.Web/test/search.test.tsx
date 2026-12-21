@@ -59,6 +59,27 @@ test('the date and hour are the largest text of the results', async () => {
   for (const other of others) expect(size(other), other.outerHTML).toBeLessThan(size(answers[0]!))
 })
 
+test('a trip answers with all of its days, and one under way says when it ends and opens today', async () => {
+  const api = startFakeApi(ready)
+  api.events = [
+    anEvent({ title: 'Wyjazd w góry', date: '2026-12-16', endDate: '2026-12-20' }),
+    anEvent({ title: 'Wyjazd nad morze', date: '2026-12-27', endDate: '2027-01-02' }),
+  ]
+  api.found['wyjazd'] = { upcoming: api.events, past: [] }
+  const screen = await openApp()
+  await field(screen).fill('wyjazd')
+
+  const [underWay, coming] = [results(screen).getByRole('button').first(), results(screen).getByRole('button').last()]
+  await expect.element(underWay).toHaveAccessibleName('16–20 grudnia Trwa, koniec pojutrze Wyjazd w góry cała rodzina')
+  await expect
+    .element(coming)
+    .toHaveAccessibleName('27 grudnia – 2 stycznia 2027 Niedziela, za 9 dni Wyjazd nad morze cała rodzina')
+  await underWay.click()
+
+  await expect.element(dayPlan(screen).getByRole('heading', { name: 'Piątek, 18 grudnia dziś' })).toHaveFocus()
+  await expect.element(dayPlan(screen).getByText('16–20 grudnia, cała rodzina')).toBeVisible()
+})
+
 test('past events stand below the coming ones under their own heading', async () => {
   const api = startFakeApi(ready)
   api.found['dentysta'] = {

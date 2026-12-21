@@ -42,6 +42,7 @@ let lastEventId = 0
 export const anEvent = (event: Partial<CalendarEvent> & { title: string; date: string }): CalendarEvent => ({
   id: `e${++lastEventId}`,
   familyId: 'f1',
+  endDate: null,
   startTime: null,
   endTime: null,
   place: null,
@@ -150,7 +151,12 @@ export function startFakeApi(initial: Me) {
       const when = (event: CalendarEvent) => event.date + (event.startTime ?? '')
       return HttpResponse.json(
         state.events
-          .filter((event) => event.date >= (query.get('from') ?? '') && event.date <= (query.get('to') ?? '9999'))
+          .filter(
+            (event) =>
+              (event.endDate ?? event.date) >= (query.get('from') ?? '') &&
+              event.date >= (query.get('startingFrom') ?? '') &&
+              event.date <= (query.get('to') ?? '9999'),
+          )
           .sort((a, b) => when(a).localeCompare(when(b)))
           .slice(0, Number(query.get('take') ?? Infinity)),
       )

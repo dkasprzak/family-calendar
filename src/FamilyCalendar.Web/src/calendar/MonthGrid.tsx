@@ -1,10 +1,11 @@
-import { useRef, useState, type TouchEvent } from 'react'
+import { useMemo, useRef, useState, type TouchEvent } from 'react'
 import type { CalendarEvent, MyFamily, Person } from '../api'
-import { Dot } from '../ui/Person'
+import { colorOf, Dot } from '../ui/Person'
 import {
   addMonths,
   dayName,
   dayNumber,
+  daysTitle,
   daysOf,
   daysSinceMonday,
   firstDay,
@@ -15,7 +16,7 @@ import {
   type Day,
   type Month,
 } from './dates'
-import { busyPeople, hours } from './events'
+import { busyPeople, hours, isOn, lastDayOf } from './events'
 import { Icon } from './Icon'
 
 type Props = {
@@ -35,6 +36,8 @@ type Props = {
 const weekdays = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd']
 const minSwipe = 60
 const maxDots = 4
+/** More bars would not fit under a date; an event of several days beyond them shows the dots of its people instead. */
+const maxBars = 2
 
 export function MonthGrid({
   month,
@@ -53,6 +56,7 @@ export function MonthGrid({
   const previous = addMonths(month, -1)
   const next = addMonths(month, 1)
   const hasPrevious = !futureOnly || month > monthOf(today)
+  const lanes = useMemo(() => lanesOf(events ?? []), [events])
 
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const startSwipe = ({ touches }: TouchEvent) => {
@@ -93,7 +97,9 @@ export function MonthGrid({
       </div>
       <div key={month} className={`days ${shown.slide}`}>
         {daysOf(month).map((day) => {
-          const onDay = events?.filter((event) => event.date === day)
+          const onDay = events?.filter((event) => isOn(event, day))
+          const barsOnDay = onDay?.filter((event) => lanes.has(event.id))
+          const dotted = onDay?.filter((event) => !lanes.has(event.id))
           return (
             <button
               type="button"
@@ -103,11 +109,12 @@ export function MonthGrid({
               disabled={futureOnly && day < today}
               aria-current={day === today ? 'date' : undefined}
               aria-pressed={day === selected}
-              aria-label={describe(day, onDay)}
+              aria-label={describe(day, onDay, today)}
               onClick={() => onSelect(day)}
             >
               <span className="number">{dayNumber(day)}</span>
-              {onDay && <Dots people={busyPeople(onDay, families)} />}
+              {dotted && <Dots people={busyPeople(dotted, families)} />}
+              {!!barsOnDay?.length && <Bars day={day} longEvents={barsOnDay} lanes={lanes} />}
             </button>
           )
         })}
@@ -129,9 +136,63 @@ function Dots({ people }: { people: Person[] }) {
   )
 }
 
-/** What a screen reader says: "wtorek, 22 grudnia: Imieniny, 17:00 Basen". */
-function describe(day: Day, events: CalendarEvent[] | undefined) {
+/**
+ * Gives each event of several days the lowest of the bars under a date that is free on all of its days, so that a bar
+ * keeps its height from its first day to its last. Only those that fit get one.
+ */
+function lanesOf(events: CalendarEvent[]): Map<string, number> {
+  const longEvents = events
+    .filter((event) => event.endDate)
+    // The longer one first, so that it lies at the bottom.
+    .sort((a, b) => a.date.localeCompare(b.date) || lastDayOf(b).localeCompare(lastDayOf(a)))
+  /** The last day taken in each lane. */
+  const taken: Day[] = []
+  const lanes = new Map<string, number>()
+  for (const longEvent of longEvents) {
+    const free = taken.findIndex((last) => last < longEvent.date)
+    const lane = free === -1 ? taken.length : free
+    if (lane >= maxBars) continue
+    taken[lane] = lastDayOf(longEvent)
+    lanes.set(longEvent.id, lane)
+  }
+  return lanes
+}
+
+/**
+ * The pieces of bars on one day, the lowest lane first. Pieces of neighbouring days meet, so that each event is one bar;
+ * a rounded end is where the event really starts or ends, and a flat one where the week or the month cuts it.
+ * The color is that of the one person whom the event concerns; with more people, or the whole family, it is neutral.
+ */
+function Bars({ day, longEvents, lanes }: { day: Day; longEvents: CalendarEvent[]; lanes: Map<string, number> }) {
+  const inLanes = Array.from({ length: Math.max(...longEvents.map(({ id }) => lanes.get(id)!)) + 1 }, (_, lane) =>
+    longEvents.find(({ id }) => lanes.get(id) === lane),
+  )
+  return (
+    <span className="bars" aria-hidden>
+      {inLanes.map((longEvent, lane) =>
+        longEvent ? (
+          <span
+            key={longEvent.id}
+            className={['bar', longEvent.date === day && 'starts', lastDayOf(longEvent) === day && 'ends']
+              .filter(Boolean)
+              .join(' ')}
+            style={longEvent.concerns.length === 1 ? colorOf(longEvent.concerns[0]!) : undefined}
+          />
+        ) : (
+          <span key={`free-${lane}`} className="lane" />
+        ),
+      )}
+    </span>
+  )
+}
+
+/** What a screen reader says: "wtorek, 22 grudnia: Wyjazd (21–23 grudnia), Imieniny, 17:00 Basen". */
+function describe(day: Day, events: CalendarEvent[] | undefined, today: Day) {
   if (!events) return dayName(day)
-  const titles = events.map((event) => [hours(event), event.title].filter(Boolean).join(' '))
+  const titles = events.map((event) =>
+    event.endDate
+      ? `${event.title} (${daysTitle(event.date, event.endDate, today)})`
+      : [hours(event), event.title].filter(Boolean).join(' '),
+  )
   return `${dayName(day)}: ${titles.join(', ') || 'nic nie zapisano'}`
 }

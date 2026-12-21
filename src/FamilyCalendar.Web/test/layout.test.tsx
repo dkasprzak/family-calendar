@@ -17,6 +17,10 @@ const events = [
     anEvent({ ...long, date, concerns: big.families[0].members.slice(0, 3) }),
   ),
   ...['2026-12-19', '2026-12-20', '2026-12-21', '2027-10-31'].map((date) => anEvent({ title: 'Wigilia', date })),
+  // Two trips at once, across the end of a week and of a month, beside a day full of dots.
+  anEvent({ ...long, startTime: null, endTime: null, date: '2026-12-18', endDate: '2027-01-03' }),
+  anEvent({ title: unbroken, date: '2026-12-20', endDate: '2027-02-02', concerns: big.families[0].members.slice(1, 2) }),
+  anEvent({ title: unbroken, date: '2026-12-21', endDate: '2026-12-22' }),
 ]
 
 const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => Promise<unknown>][] = [
@@ -86,6 +90,20 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
       await s.getByRole('button', { name: /^Dodaj miejsce/ }).click()
       await s.getByRole('button', { name: 'Zapisz' }).click()
       await expect.element(s.getByText(/^Wpisz nazwę/)).toBeVisible()
+    },
+  ],
+  [
+    'new event of several days',
+    bigFamily,
+    '/',
+    async (s) => {
+      await s.getByRole('button', { name: 'Dodaj' }).click()
+      // The longest the chosen days can read, and the row that names the error.
+      await s.getByRole('button', { name: /^niedziela, 27 grudnia/ }).click()
+      await s.getByLabelText('Do kiedy').fill('2027-09-30')
+      await expect.element(s.getByText('27 grudnia – 30 września 2027')).toBeVisible()
+      await s.getByLabelText('Do kiedy').fill('2026-12-20')
+      await expect.element(s.getByText(/^Wybierz dzień/)).toBeVisible()
     },
   ],
 ]
@@ -160,7 +178,7 @@ function expectToFit(scale: number) {
     const label = hint.parentElement!.querySelector('label')!
     expect(label.getBoundingClientRect().right, label.outerHTML).toBeLessThan(hint.getBoundingClientRect().left)
   }
-  for (const dots of document.querySelectorAll('.days .dots')) {
+  for (const dots of document.querySelectorAll('.days :is(.dots, .bars)')) {
     const day = dots.parentElement!.getBoundingClientRect()
     const { left, right, bottom } = dots.getBoundingClientRect()
     expect(left).toBeGreaterThanOrEqual(day.left)

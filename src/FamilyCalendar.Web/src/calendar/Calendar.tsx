@@ -4,7 +4,7 @@ import type { MyFamily } from '../api'
 import { Button } from '../ui/Button'
 import { monthOf, type Day, type Month } from './dates'
 import { DayPlan } from './DayPlan'
-import { anyEventQuery, laterEventsQuery, monthEventsQuery } from './events'
+import { anyEventQuery, isOn, laterEventsQuery, monthEventsQuery } from './events'
 import { Icon } from './Icon'
 import { LaterList } from './LaterList'
 import { LoadError } from './LoadError'
@@ -81,7 +81,7 @@ function MonthAndPlan({ families, day, month, today, takeFocus, onView, onToday,
   // One more than shown tells whether there is anything to unfold.
   const later = useQuery(laterEventsQuery(day, count + 1))
 
-  const onDay = plan.data?.filter((event) => event.date === day)
+  const onDay = plan.data?.filter((event) => isOn(event, day))
   // While a new day loads, the list still holds the events of the previous one.
   const next = later.data?.filter((event) => event.date > day)
   const isLoadingMore = later.isPlaceholderData && count > laterCount

@@ -19,7 +19,11 @@ public sealed class Event
 
     public required string Title { get; set; }
 
+    /// <summary>The first day.</summary>
     public required DateOnly Date { get; set; }
+
+    /// <summary>The last day of an Event that lasts several days, which then has no hours; null means one day.</summary>
+    public DateOnly? EndDate { get; set; }
 
     /// <summary>Null means the whole day.</summary>
     public TimeOnly? StartTime { get; set; }

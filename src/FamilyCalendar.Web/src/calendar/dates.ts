@@ -75,6 +75,16 @@ export const weekdayTitle = (day: Day) => capitalize(weekday(day))
 /** "18 grudnia", with the year unless it is this one. */
 export const dateTitle = (day: Day, today: Day) => withYear(dayAndMonth(day), day, today)
 
+/**
+ * "27–30 grudnia" or "27 grudnia – 2 stycznia 2027": from the first to the last day, with the year unless it is this
+ * one, written once where both days share it.
+ */
+export function daysTitle(first: Day, last: Day, today: Day) {
+  const end = dateTitle(last, today)
+  if (monthOf(first) === monthOf(last)) return `${dayNumber(first)}–${end}`
+  return `${yearOf(first) === yearOf(last) ? dayAndMonth(first) : dateTitle(first, today)} – ${end}`
+}
+
 /** "dziś", "za 25 dni", "3 dni temu" */
 export function distance(day: Day, today: Day): string {
   const days = Math.round((at(day).getTime() - at(today).getTime()) / 86_400_000)
