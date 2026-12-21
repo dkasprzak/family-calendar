@@ -134,6 +134,53 @@ namespace FamilyCalendar.Api.Data.Migrations
                     b.ToTable("Families");
                 });
 
+            modelBuilder.Entity("FamilyCalendar.Api.Families.Invite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InvitedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberId")
+                        .IsUnique()
+                        .HasFilter("\"UsedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("FamilyId", "InvitedById");
+
+                    b.HasIndex("FamilyId", "MemberId");
+
+                    b.ToTable("Invites");
+                });
+
             modelBuilder.Entity("FamilyCalendar.Api.Families.Member", b =>
                 {
                     b.Property<Guid>("Id")
@@ -276,6 +323,23 @@ namespace FamilyCalendar.Api.Data.Migrations
                     b.HasOne("FamilyCalendar.Api.Families.Family", null)
                         .WithMany()
                         .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FamilyCalendar.Api.Families.Invite", b =>
+                {
+                    b.HasOne("FamilyCalendar.Api.Families.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId", "InvitedById")
+                        .HasPrincipalKey("FamilyId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("FamilyCalendar.Api.Families.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId", "MemberId")
+                        .HasPrincipalKey("FamilyId", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -20,6 +20,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<Concern> Concerns => Set<Concern>();
 
+    public DbSet<Invite> Invites => Set<Invite>();
+
     public DbSet<LoginRequest> LoginRequests => Set<LoginRequest>();
 
     public DbSet<Session> Sessions => Set<Session>();
@@ -67,6 +69,22 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .HasForeignKey(c => new { c.FamilyId, c.MemberId })
                 .HasPrincipalKey(m => new { m.FamilyId, m.Id })
                 .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        model.Entity<Invite>(invite =>
+        {
+            invite.HasIndex(i => i.TokenHash).IsUnique();
+            // Both point into the Family of the Invite, so that it cannot hand out a Member of another one.
+            invite.HasOne<Member>().WithMany()
+                .HasForeignKey(i => new { i.FamilyId, i.MemberId })
+                .HasPrincipalKey(m => new { m.FamilyId, m.Id })
+                .OnDelete(DeleteBehavior.Cascade);
+            invite.HasOne<Member>().WithMany()
+                .HasForeignKey(i => new { i.FamilyId, i.InvitedById })
+                .HasPrincipalKey(m => new { m.FamilyId, m.Id })
+                .OnDelete(DeleteBehavior.NoAction);
+            // At most one Invite of a Member can be used; a new one replaces the one before.
+            invite.HasIndex(i => i.MemberId).IsUnique().HasFilter("\"UsedAt\" IS NULL AND \"RevokedAt\" IS NULL");
         });
 
         model.Entity<LoginRequest>(login =>

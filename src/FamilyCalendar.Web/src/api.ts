@@ -41,6 +41,17 @@ export type CalendarEvent = {
 /** What a search found: from today on, the nearest first, and the past, the latest first. */
 export type Found = { upcoming: CalendarEvent[]; past: CalendarEvent[] }
 
+/** What the link says to whoever holds it; `invitedBy` is the Owner to ask for a new one. */
+export type InviteView = {
+  state: 'valid' | 'expired' | 'used' | 'revoked'
+  familyName: string
+  memberName: string
+  invitedBy: string
+}
+
+/** A Member without an Account; `activeUntil` is null while no link of theirs works. */
+export type Invitable = { memberId: string; activeUntil: string | null }
+
 /** Who is using this device and what they still have to do before the Calendar. */
 export type Me = { status: 'loggedOut' } | { status: 'consentNeeded'; email: string } | FamilyNeeded | Ready
 
@@ -51,16 +62,19 @@ export const hasAccount = (me: Me | undefined): me is FamilyNeeded | Ready =>
 /** The API answered, but not with a success. */
 export class ApiError extends Error {
   readonly status: number
+  /** What the answer said, if it was JSON. */
+  readonly body: unknown
 
-  constructor(status: number) {
+  constructor(status: number, body?: unknown) {
     super(`The API answered with ${status}`)
     this.status = status
+    this.body = body
   }
 }
 
 async function send(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(path, init)
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => undefined))
   return response
 }
 
@@ -98,6 +112,15 @@ export const api = {
     (await send(`/api/events/search?${new URLSearchParams({ q: query })}`)).json(),
   createEvent: (event: CalendarEvent) =>
     post('/api/events', { ...event, concerns: event.concerns.map(({ id }) => id) }),
+  invitable: async (familyId: string): Promise<Invitable[]> => (await send(`/api/families/${familyId}/invites`)).json(),
+  /** Replaces the link made before, which stops working. */
+  createInvite: async (familyId: string, memberId: string): Promise<{ link: string; expiresAt: string }> =>
+    (await post(`/api/families/${familyId}/members/${memberId}/invites`)).json(),
+  revokeInvite: (familyId: string, memberId: string) =>
+    send(`/api/families/${familyId}/members/${memberId}/invites`, { method: 'DELETE' }),
+  openInvite: async (token: string): Promise<InviteView> => (await post('/api/invites/open', { token })).json(),
+  /** Fails with 409 for somebody already in that Family and 410 for a link that no longer works, with an InviteView. */
+  acceptInvite: (token: string) => post('/api/invites/accept', { token }),
   chooseTextSize: (textSize: TextSize) => sendBody('PUT', '/api/account/text-size', { textSize }),
   logOut: () => post('/api/logout'),
 }

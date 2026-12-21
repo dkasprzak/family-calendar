@@ -21,11 +21,13 @@ const warsaw = new Intl.DateTimeFormat('en-US', {
   day: '2-digit',
 })
 
-/** Today for the family, wherever the phone is. */
-export function todayInWarsaw(): Day {
-  const parts = Object.fromEntries(warsaw.formatToParts(new Date()).map(({ type, value }) => [type, value]))
+/** The day a moment falls on for the family, wherever the phone is. */
+export function dayInWarsaw(moment: Date): Day {
+  const parts = Object.fromEntries(warsaw.formatToParts(moment).map(({ type, value }) => [type, value]))
   return `${parts.year}-${parts.month}-${parts.day}`
 }
+
+export const todayInWarsaw = (): Day => dayInWarsaw(new Date())
 
 export const monthOf = (day: Day): Month => day.slice(0, 7)
 export const yearOf = (date: Day | Month) => date.slice(0, 4)

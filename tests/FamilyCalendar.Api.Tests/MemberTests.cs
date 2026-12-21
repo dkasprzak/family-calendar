@@ -174,7 +174,7 @@ public sealed class MemberTests(PostgresServer postgres)
         var zosia = await krysia.AddMember(familyId, "Zosia");
         var member = await krysia.AddMember(familyId, "Babcia");
         await babcia.CreateAccount("babcia@example.com");
-        await app.AttachAccount("babcia@example.com", member);
+        await babcia.AcceptInvite(await krysia.Invite(familyId, member));
 
         var added = await babcia.Post(Members(familyId), new { id = Guid.NewGuid(), name = "Ola" });
         var renamed = await babcia.Put($"{Members(familyId)}/{zosia}", new { name = "Ola" });

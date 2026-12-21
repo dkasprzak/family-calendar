@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api, type MyFamily, type Person } from './api'
 import { refreshEvents } from './calendar/events'
+import { refreshInvitable } from './invite/invites'
 import { meQuery } from './me'
 
 /** Shows a saved person at once, even if loading the rest again fails. */
@@ -28,7 +29,11 @@ export function useAddMember(familyId: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (member: { id: string; name: string }) => api.addMember(familyId, member),
-    onSuccess: (saved) => rememberMember(client, familyId, saved),
+    onSuccess: (saved) => {
+      rememberMember(client, familyId, saved)
+      // Somebody new has no Account, so they can be invited.
+      refreshInvitable(client)
+    },
     // It may have worked even though its answer got lost; the Family itself knows.
     onError: () => void client.invalidateQueries(meQuery),
   })

@@ -16,6 +16,8 @@ public sealed class TestDevice(TestApp app, HttpClient http)
 
     public Task<HttpResponseMessage> Get(string url) => http.GetAsync(url, TestContext.Current.CancellationToken);
 
+    public Task<HttpResponseMessage> Delete(string url) => http.DeleteAsync(url, TestContext.Current.CancellationToken);
+
     public async Task<JsonElement> Me() =>
         await http.GetFromJsonAsync<JsonElement>("/api/me", TestContext.Current.CancellationToken);
 
@@ -66,6 +68,21 @@ public sealed class TestDevice(TestApp app, HttpClient http)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return id;
     }
+
+    /// <summary>Makes an Owner's Invite for a Member; returns the token from its link, which travels in the fragment.</summary>
+    public async Task<string> Invite(Guid familyId, Guid memberId)
+    {
+        var response = await Post($"/api/families/{familyId}/members/{memberId}/invites");
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var link = new Uri(body.GetProperty("link").GetString()!);
+        Assert.Equal("/invite", link.AbsolutePath);
+        return link.Fragment.TrimStart('#');
+    }
+
+    public Task<HttpResponseMessage> OpenInvite(string token) => Post("/api/invites/open", new { token });
+
+    public Task<HttpResponseMessage> AcceptInvite(string token) => Post("/api/invites/accept", new { token });
 
     public async Task<IReadOnlyList<string?>> MemberNames() => await OfMembers("name");
 

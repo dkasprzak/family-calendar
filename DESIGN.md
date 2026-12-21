@@ -322,6 +322,11 @@ Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto 
 
 ### Members Screen
 "Członkowie rodziny" opens from "Zmień członków rodziny" in Ustawienia, for an Owner only, and "Wróć" leads back there. "Wróć" at the top left; one row per person with dot, name and "Zmień imię", which turns the row into a field with "Zapisz" and "Anuluj"; below, "Nowa osoba" asks for nothing but a name.
+- **Invites:** under the name of somebody without an Account, a soft line says "Nie korzysta jeszcze z aplikacji." with "Zaproś", or "Zaproszenie ważne do 25 grudnia." with "Nowy link" and "Unieważnij", as text buttons on the left. A new link replaces the one before.
+- **The link:** shown once, right after it is made, in a read-only field "Link dla: <name>" with the hint "Działa 7 dni i tylko raz." Below: "Udostępnij" (the phone's share sheet, where there is one) as the filled button, "Kopiuj link" and "Gotowe".
+
+### Invite Screens
+The link opens one screen with the family's name in the heading, who invites and as whom the person joins, and a single "Dołącz". Somebody not logged in logs in after that tap and lands in the Calendar without another one. A link that no longer works says why (expired, used or revoked) and names the Owner who can send a new one; somebody already in that Family is told so, and the Invite stays for whom it was meant.
 
 ### Family Block and Settings
 **Family block:** the last thing on the main screen, a grey block (Fill, rounded 0.75rem, no shadow) with the family's name and "Ustawienia" with a gear. Everything sits on the left, because "Dodaj" floats over the right side while the page scrolls, and "Dodaj" comes to rest below the block.

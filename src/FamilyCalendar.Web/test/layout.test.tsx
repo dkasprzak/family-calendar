@@ -4,11 +4,14 @@ import { anEvent, consentNeeded, familyNeeded, familyOf, loggedOut, startFakeApi
 import { openApp, type Screen } from './openApp'
 
 const unbroken = 'Konstantynopolitańczykowianeczka'.repeat(3)
+const longFamilyName = 'Brzęczyszczykiewiczowie-Konstantynopolitańczykowianeczkowie'
+const invite = { familyName: longFamilyName, memberName: unbroken.slice(0, 40), invitedBy: unbroken.slice(0, 40) }
+
 // Twelve people, some with the longest name there can be: the most dots, the widest "+8", the longest chips.
 const big = familyOf('Krysia', unbroken.slice(0, 40), ...Array.from({ length: 10 }, (_, i) => `Aleksandra ${i}`))
 const bigFamily: Me = {
   ...big,
-  families: [{ ...big.families[0], name: 'Brzęczyszczykiewiczowie-Konstantynopolitańczykowianeczkowie' }],
+  families: [{ ...big.families[0], name: longFamilyName }],
 }
 
 const long = { title: unbroken, startTime: '10:00:00', endTime: '11:30:00', place: unbroken, note: unbroken }
@@ -80,6 +83,39 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
     },
   ],
   [
+    'members with invites',
+    bigFamily,
+    '/',
+    async (s) => {
+      await s.getByRole('button', { name: 'Ustawienia' }).click()
+      await s.getByRole('button', { name: 'Zmień członków rodziny' }).click()
+      await expect.element(s.getByRole('button', { name: /^Unieważnij zaproszenie: Aleksandra 0$/ })).toBeVisible()
+      await s.getByRole('button', { name: /^Zaproś: Konst/ }).click()
+      await expect.element(s.getByLabelText(/^Link dla: Konst/)).toBeVisible()
+    },
+  ],
+  [
+    'invite',
+    loggedOut,
+    '/invite#valid',
+    (s) => expect.element(s.getByRole('button', { name: 'Dołącz' })).toBeVisible(),
+  ],
+  [
+    'invite that no longer works',
+    loggedOut,
+    '/invite#expired',
+    (s) => expect.element(s.getByRole('heading', { name: 'To zaproszenie wygasło' })).toBeVisible(),
+  ],
+  [
+    'invite to the family one is in',
+    bigFamily,
+    '/invite#own-family',
+    async (s) => {
+      await s.getByRole('button', { name: 'Dołącz' }).click()
+      await expect.element(s.getByRole('heading', { name: 'Już jesteś w tej rodzinie' })).toBeVisible()
+    },
+  ],
+  [
     'new event',
     bigFamily,
     '/',
@@ -141,6 +177,14 @@ const cases = screens.flatMap((screen) => scales.map((scale) => [...screen, scal
 test.for(cases)('%s fits a 360 px phone', async ([, me, path, reach, scale]) => {
   const api = startFakeApi(scaleText(me, scale))
   api.events = events
+  api.invites = {
+    valid: { ...invite, state: 'valid', familyName: 'Kowalscy' },
+    expired: { ...invite, state: 'expired' },
+    'own-family': { ...invite, state: 'valid' },
+  }
+  api.invitable = big.families[0].members
+    .slice(1)
+    .map(({ id }, i) => ({ memberId: id, activeUntil: i % 2 ? '2027-09-30T09:00:00Z' : null }))
   api.found['lekarz październik'] = {
     upcoming: [...events, anEvent({ ...long, date: '2027-10-30' })],
     past: [anEvent({ ...long, date: '2025-10-30' })],

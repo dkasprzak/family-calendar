@@ -949,6 +949,22 @@ form {
   margin-right: -0.75rem;
 }
 
+/* Under the name of somebody without an Account: whether a link of theirs works, and what to do about it. */
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.invite .form-actions {
+  align-items: center;
+}
+
+.invite p[role='status']:empty {
+  display: none;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

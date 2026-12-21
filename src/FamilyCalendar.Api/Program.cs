@@ -55,6 +55,7 @@ api.MapLogin();
 api.MapAccount();
 api.MapFamilies();
 api.MapMembers();
+api.MapInvites();
 api.MapEvents();
 app.MapCreateAccount();
 

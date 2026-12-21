@@ -138,3 +138,67 @@ test('only an owner is offered to manage members', async () => {
   await expect.element(screen.getByRole('button', { name: 'Wyloguj się' })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Zmień członków rodziny' })).not.toBeInTheDocument()
 })
+
+test('an owner invites somebody without an account and sends them the link', async () => {
+  const api = startFakeApi(familyOf('Krysia', 'Zosia'))
+  api.invitable = [{ memberId: 'm2', activeUntil: null }]
+  const screen = await openMembers()
+  await expect.element(members(screen).nth(1).getByText('Nie korzysta jeszcze z aplikacji.')).toBeVisible()
+  // Krysia has an Account already.
+  await expect.element(members(screen).nth(0).getByRole('button', { name: /^Zaproś/ })).not.toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Zaproś: Zosia' }).click()
+
+  const link = screen.getByLabelText('Link dla: Zosia')
+  await expect.element(link).toHaveValue(`${location.origin}/invite#invite-1`)
+  await expect.element(link).toHaveFocus()
+  await expect.element(screen.getByText(/Działa 7 dni i tylko raz/)).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Kopiuj link' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Gotowe' }).click()
+
+  await expect.element(link).not.toBeInTheDocument()
+  await expect.element(members(screen).nth(1).getByText('Zaproszenie ważne do 25 grudnia.')).toBeVisible()
+  expect(api.madeInvites).toEqual([['m2', 'invite-1']])
+})
+
+test('an owner replaces a link with a new one, or revokes it', async () => {
+  const api = startFakeApi(familyOf('Krysia', 'Zosia'))
+  api.invitable = [{ memberId: 'm2', activeUntil: '2026-12-20T09:00:00Z' }]
+  const screen = await openMembers()
+  await expect.element(screen.getByText('Zaproszenie ważne do 20 grudnia.')).toBeVisible()
+
+  await screen.getByRole('button', { name: 'Nowy link: Zosia' }).click()
+  await expect.element(screen.getByLabelText('Link dla: Zosia')).toHaveValue(`${location.origin}/invite#invite-1`)
+  await screen.getByRole('button', { name: 'Gotowe' }).click()
+  await screen.getByRole('button', { name: 'Unieważnij zaproszenie: Zosia' }).click()
+
+  await expect.element(screen.getByText('Nie korzysta jeszcze z aplikacji.')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Zaproś: Zosia' })).toBeVisible()
+})
+
+test('a link that could not be made is explained, and trying again works', async () => {
+  const api = startFakeApi(familyOf('Krysia', 'Zosia'))
+  api.invitable = [{ memberId: 'm2', activeUntil: null }]
+  api.failures['POST /api/families/f1/members/:id/invites'] = 500
+  const screen = await openMembers()
+
+  await screen.getByRole('button', { name: 'Zaproś: Zosia' }).click()
+  await expect.element(members(screen).nth(1).getByText(/Coś poszło nie tak/)).toBeVisible()
+  api.failures = {}
+  await screen.getByRole('button', { name: 'Zaproś: Zosia' }).click()
+
+  await expect.element(screen.getByLabelText('Link dla: Zosia')).toHaveValue(`${location.origin}/invite#invite-2`)
+})
+
+test('without knowing who can be invited the members screen says so', async () => {
+  const api = startFakeApi(familyOf('Krysia', 'Zosia'))
+  api.failures['GET /api/families/f1/invites'] = 500
+  const screen = await openMembers()
+  await expect.element(screen.getByText(/Nie udało się wczytać zaproszeń/)).toBeVisible()
+
+  api.failures = {}
+  api.invitable = [{ memberId: 'm2', activeUntil: null }]
+  await screen.getByRole('button', { name: 'Spróbuj ponownie' }).click()
+
+  await expect.element(screen.getByRole('button', { name: 'Zaproś: Zosia' })).toBeVisible()
+})

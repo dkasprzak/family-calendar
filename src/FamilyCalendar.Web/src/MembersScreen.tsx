@@ -1,6 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import type { MyFamily, Person } from './api'
+import type { Invitable, MyFamily, Person } from './api'
 import { Icon } from './calendar/Icon'
+import { LoadError } from './calendar/LoadError'
+import { invitableQuery } from './invite/invites'
+import { MemberInvite } from './invite/MemberInvite'
 import { useAddMember, useRenameMember } from './members'
 import { explain } from './messages'
 import { newId } from './newId'
@@ -13,6 +17,7 @@ import { PersonName } from './ui/Person'
 export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
+  const invitable = useQuery(invitableQuery(family.id))
 
   return (
     <main className="calendar members">
@@ -27,9 +32,15 @@ export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: ()
       </h1>
       <ul aria-labelledby="members" aria-live="polite">
         {family.members.map((member) => (
-          <MemberRow key={member.id} familyId={family.id} member={member} />
+          <MemberRow
+            key={member.id}
+            family={family}
+            member={member}
+            invitable={invitable.data?.find(({ memberId }) => memberId === member.id)}
+          />
         ))}
       </ul>
+      <LoadError queries={[invitable]} message="Nie udało się wczytać zaproszeń. Sprawdź internet." />
       <section aria-labelledby="new-member">
         <h2 id="new-member">Nowa osoba</h2>
         <p className="soft">Dodaj też kogoś bez telefonu, np. dziecko. Wydarzenia będą mogły go dotyczyć.</p>
@@ -39,8 +50,15 @@ export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: ()
   )
 }
 
-function MemberRow({ familyId, member }: { familyId: string; member: Person }) {
-  const rename = useRenameMember(familyId)
+type MemberRowProps = {
+  family: MyFamily
+  member: Person
+  /** Present for somebody without an Account. */
+  invitable: Invitable | undefined
+}
+
+function MemberRow({ family, member, invitable }: MemberRowProps) {
+  const rename = useRenameMember(family.id)
   const [isEditing, setIsEditing] = useState(false)
   const [name, setName] = useState('')
   const change = useRef<HTMLButtonElement>(null)
@@ -73,19 +91,29 @@ function MemberRow({ familyId, member }: { familyId: string; member: Person }) {
   }
 
   return (
-    <li className="member">
-      <PersonName person={member} />
-      <Button
-        kind="text"
-        ref={change}
-        aria-label={`Zmień imię: ${member.name}`}
-        onClick={() => {
-          setName(member.name)
-          setIsEditing(true)
-        }}
-      >
-        Zmień imię
-      </Button>
+    <li>
+      <div className="member">
+        <PersonName person={member} />
+        <Button
+          kind="text"
+          ref={change}
+          aria-label={`Zmień imię: ${member.name}`}
+          onClick={() => {
+            setName(member.name)
+            setIsEditing(true)
+          }}
+        >
+          Zmień imię
+        </Button>
+      </div>
+      {invitable && (
+        <MemberInvite
+          familyId={family.id}
+          familyName={family.name}
+          member={member}
+          activeUntil={invitable.activeUntil}
+        />
+      )}
     </li>
   )
 }

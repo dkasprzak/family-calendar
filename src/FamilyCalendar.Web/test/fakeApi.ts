@@ -1,6 +1,17 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupWorker } from 'msw/browser'
-import { hasAccount, type CalendarEvent, type FamilyNeeded, type Found, type Me, type Person, type Ready, type TextSize } from '../src/api'
+import {
+  hasAccount,
+  type CalendarEvent,
+  type FamilyNeeded,
+  type Found,
+  type Invitable,
+  type InviteView,
+  type Me,
+  type Person,
+  type Ready,
+  type TextSize,
+} from '../src/api'
 
 export const worker = setupWorker()
 
@@ -70,6 +81,14 @@ export function startFakeApi(initial: Me) {
     textSizeRequests: [] as Record<string, unknown>[],
     /** The body of every request to add a Member, failed ones included. */
     memberRequests: [] as Record<string, unknown>[],
+    /** What each Invite's link says; any other token is unknown. Accepting a valid one joins its Family. */
+    invites: {} as Partial<Record<string, InviteView>>,
+    /** The token of every Invite accepted. */
+    acceptedInvites: [] as string[],
+    /** The Members of the first Family without an Account, as the Owner is told about them. */
+    invitable: [] as Invitable[],
+    /** Every link made for a Member, as [memberId, token], failed attempts included. */
+    madeInvites: [] as [string, string][],
     /** Replace to make an endpoint fail with this status. */
     failures: {} as Partial<Record<string, number>>,
     /** Saves a new Member, but the app never hears about it. */
@@ -207,6 +226,48 @@ export function startFakeApi(initial: Me) {
       await state.textSizesHeldBy
       if (failure) return problem(failure)
       if (hasAccount(me)) me = { ...me, textSize: body.textSize }
+      return noContent()
+    }),
+    post('/api/invites/open', (body) => {
+      const invite = state.invites[String(body.token)]
+      return invite ? HttpResponse.json(invite) : problem(404)
+    }),
+    post('/api/invites/accept', (body) => {
+      const token = String(body.token)
+      const invite = state.invites[token]
+      if (!invite) return problem(404)
+      if (!hasAccount(me)) return problem(403)
+      if (me.families.some(({ name }) => name === invite.familyName)) return HttpResponse.json(invite, { status: 409 })
+      if (invite.state !== 'valid') return HttpResponse.json(invite, { status: 410 })
+      state.invites[token] = { ...invite, state: 'used' }
+      state.acceptedInvites.push(token)
+      const joined = {
+        id: `f${me.families.length + 1}`,
+        name: invite.familyName,
+        member: { id: 'm2', name: invite.memberName, role: 'member' as const },
+        members: [person(invite.invitedBy, 0), person(invite.memberName, 1)],
+      }
+      me = { ...me, status: 'ready', families: [...me.families, joined] } as Ready
+      return noContent()
+    }),
+    http.get('/api/families/f1/invites', () => {
+      const failure = state.failures['GET /api/families/f1/invites']
+      return failure ? problem(failure) : HttpResponse.json(state.invitable)
+    }),
+    http.post('/api/families/f1/members/:id/invites', ({ params }) => {
+      const memberId = String(params.id)
+      const token = `invite-${state.madeInvites.length + 1}`
+      state.madeInvites.push([memberId, token])
+      const failure = state.failures['POST /api/families/f1/members/:id/invites']
+      if (failure) return problem(failure)
+      const expiresAt = '2026-12-25T09:00:00Z'
+      state.invitable = state.invitable.map((i) => (i.memberId === memberId ? { ...i, activeUntil: expiresAt } : i))
+      return HttpResponse.json({ link: `${location.origin}/invite#${token}`, expiresAt }, { status: 201 })
+    }),
+    http.delete('/api/families/f1/members/:id/invites', ({ params }) => {
+      const failure = state.failures['DELETE /api/families/f1/members/:id/invites']
+      if (failure) return problem(failure)
+      state.invitable = state.invitable.map((i) => (i.memberId === params.id ? { ...i, activeUntil: null } : i))
       return noContent()
     }),
     post('/api/logout', () => {
