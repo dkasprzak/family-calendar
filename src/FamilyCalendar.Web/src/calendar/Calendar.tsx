@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { MyFamily } from '../api'
-import { LogOutButton } from '../LogOutButton'
 import { Button } from '../ui/Button'
 import { monthOf, type Day, type Month } from './dates'
 import { DayPlan } from './DayPlan'
@@ -29,8 +28,7 @@ type Props = {
   onView: (day: Day, month?: Month) => void
   onToday: (() => void) | undefined
   onAdd: () => void
-  /** Missing for somebody who may not manage the Members. */
-  onMembers: (() => void) | undefined
+  onSettings: () => void
 }
 
 /** The search bar over either what it found or the month with the plan of its selected day. */
@@ -74,7 +72,7 @@ type MonthAndPlanProps = Omit<Props, 'justSaved' | 'onAdd'> & {
   takeFocus: boolean
 }
 
-function MonthAndPlan({ families, day, month, today, takeFocus, onView, onToday, onMembers }: MonthAndPlanProps) {
+function MonthAndPlan({ families, day, month, today, takeFocus, onView, onToday, onSettings }: MonthAndPlanProps) {
   const [unfolded, setUnfolded] = useState({ day, count: laterCount })
   const count = unfolded.day === day ? unfolded.count : laterCount
 
@@ -124,14 +122,13 @@ function MonthAndPlan({ families, day, month, today, takeFocus, onView, onToday,
           isLoadingMore={isLoadingMore}
         />
       )}
-      <footer>
+      {/* Everything on the left: "Dodaj" floats over the right side while the page scrolls. */}
+      <footer className="family">
         <h2>{families.map((family) => family.name).join(', ')}</h2>
-        {onMembers && (
-          <Button kind="text" onClick={onMembers}>
-            Członkowie rodziny
-          </Button>
-        )}
-        <LogOutButton />
+        <Button kind="text" onClick={onSettings}>
+          <Icon shape="gear" />
+          Ustawienia
+        </Button>
       </footer>
     </>
   )

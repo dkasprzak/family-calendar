@@ -8,7 +8,8 @@ const add = (screen: Screen) => screen.getByRole('button', { name: 'Dodaj osobę
 
 async function openMembers() {
   const screen = await openApp()
-  await screen.getByRole('button', { name: 'Członkowie rodziny' }).click()
+  await screen.getByRole('button', { name: 'Ustawienia' }).click()
+  await screen.getByRole('button', { name: 'Zmień członków rodziny' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Członkowie rodziny' })).toBeVisible()
   return screen
 }
@@ -30,6 +31,9 @@ test('an owner adds somebody with just a name, and an event can concern them', a
   expect(api.memberRequests.map(({ name }) => name)).toEqual(['Zosia', 'Antek'])
   expect(api.memberRequests[0]!.id).not.toBe(api.memberRequests[1]!.id)
 
+  // Back to the settings, then back to the Calendar.
+  await screen.getByRole('button', { name: 'Wróć' }).click()
+  await expect.element(screen.getByRole('heading', { name: 'Ustawienia' })).toBeVisible()
   await screen.getByRole('button', { name: 'Wróć' }).click()
   await screen.getByRole('button', { name: 'Dodaj' }).click()
   await expect.element(screen.getByRole('button', { name: 'Zosia' })).toBeVisible()
@@ -41,7 +45,8 @@ test('a changed name shows everywhere, also in events', async () => {
   api.events = [anEvent({ title: 'Basen', date: '2026-12-18', concerns: family.families[0].members.slice(1) })]
   const screen = await openApp()
   await expect.element(plan(screen).getByText('Cały dzień, Zosia')).toBeVisible()
-  await screen.getByRole('button', { name: 'Członkowie rodziny' }).click()
+  await screen.getByRole('button', { name: 'Ustawienia' }).click()
+  await screen.getByRole('button', { name: 'Zmień członków rodziny' }).click()
 
   const change = screen.getByRole('button', { name: 'Zmień imię: Zosia' })
   await change.click()
@@ -54,6 +59,7 @@ test('a changed name shows everywhere, also in events', async () => {
   await expect.element(members(screen).nth(1).getByText('Zofia', { exact: true })).toBeVisible()
   await expect.element(name).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Zmień imię: Zofia' })).toHaveFocus()
+  await screen.getByRole('button', { name: 'Wróć' }).click()
   await screen.getByRole('button', { name: 'Wróć' }).click()
   await expect.element(plan(screen).getByText('Cały dzień, Zofia')).toBeVisible()
 })
@@ -127,6 +133,8 @@ test('only an owner is offered to manage members', async () => {
   startFakeApi({ ...ready, families: [{ ...family, member: { ...family.member, role: 'member' } }] })
   const screen = await openApp()
 
+  await screen.getByRole('button', { name: 'Ustawienia' }).click()
+
   await expect.element(screen.getByRole('button', { name: 'Wyloguj się' })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Członkowie rodziny' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Zmień członków rodziny' })).not.toBeInTheDocument()
 })

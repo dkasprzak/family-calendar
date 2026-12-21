@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MyFamily, Person } from './api'
+import { Icon } from './calendar/Icon'
 import { useAddMember, useRenameMember } from './members'
 import { explain } from './messages'
 import { newId } from './newId'
@@ -17,6 +18,7 @@ export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: ()
     <main className="calendar members">
       <div className="form-bar">
         <Button kind="text" onClick={onBack}>
+          <Icon shape="back" />
           Wróć
         </Button>
       </div>

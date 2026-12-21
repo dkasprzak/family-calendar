@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
+import { Icon } from './calendar/Icon'
 import { explain } from './messages'
 import { Button } from './ui/Button'
 import { FormError } from './ui/Form'
@@ -15,6 +16,7 @@ export function LogOutButton() {
   return (
     <>
       <Button kind="text" busy={logOut.isPending} onClick={() => logOut.mutate()}>
+        <Icon shape="logOut" />
         Wyloguj się
       </Button>
       {logOut.isError && <FormError>{explain(logOut.error)}</FormError>}

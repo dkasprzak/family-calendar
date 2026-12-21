@@ -48,6 +48,6 @@ export function App() {
     case 'familyNeeded':
       return <CreateFamilyScreen />
     case 'ready':
-      return <CalendarScreen families={me.data.families} />
+      return <CalendarScreen families={me.data.families} email={me.data.email} />
   }
 }

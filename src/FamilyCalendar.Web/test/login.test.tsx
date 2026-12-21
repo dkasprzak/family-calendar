@@ -37,6 +37,7 @@ test('logging out leads back to the login screen', async () => {
   startFakeApi(ready)
   const screen = await openApp()
 
+  await screen.getByRole('button', { name: 'Ustawienia' }).click()
   await screen.getByRole('button', { name: 'Wyloguj się' }).click()
 
   await expect.element(screen.getByLabelText('Twój e-mail')).toBeVisible()

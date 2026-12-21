@@ -54,11 +54,21 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
     },
   ],
   [
+    'settings',
+    bigFamily,
+    '/',
+    async (s) => {
+      await s.getByRole('button', { name: 'Ustawienia' }).click()
+      await expect.element(s.getByRole('heading', { name: 'Ustawienia' })).toBeVisible()
+    },
+  ],
+  [
     'members',
     bigFamily,
     '/',
     async (s) => {
-      await s.getByRole('button', { name: 'Członkowie rodziny' }).click()
+      await s.getByRole('button', { name: 'Ustawienia' }).click()
+      await s.getByRole('button', { name: 'Zmień członków rodziny' }).click()
       await s.getByRole('button', { name: /^Zmień imię: Konst/ }).click()
       await s.getByLabelText('Imię', { exact: true }).fill('')
       await s.getByRole('button', { name: 'Zapisz' }).click()

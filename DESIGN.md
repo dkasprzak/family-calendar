@@ -248,7 +248,7 @@ Dates, times and grid numerals use tabular figures. Times are written without a 
 
 **Canvas.** A single column for phones from 360 to 430px wide. There are no breakpoints; a wider layout has not been designed.
 
-**Main screen, top to bottom.** The sticky search bar; the month header and grid; the selected day with its events; "Potem", the next events after that day; the family's name with "Członkowie rodziny" and "Wyloguj się"; and "Dodaj", sticky at the bottom right. While a search is active, its results replace everything between the search bar and "Dodaj".
+**Main screen, top to bottom.** The sticky search bar; the month header and grid; the selected day with its events; "Potem", the next events after that day; the family block; and "Dodaj", sticky at the bottom right. While a search is active, its results replace everything between the search bar and "Dodaj".
 
 **Spacing.** The page margin is 1rem; the month grid uses 0.625rem, at most 10px, so that seven columns keep 48px targets at 360px. Blocks sit 0.5rem apart, "Potem" starts 1.5rem below the day plan, and form fields are 1.25rem apart.
 
@@ -318,7 +318,14 @@ Up to six next events after the selected day, as rows without a background: a la
 Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto new lines. Selected: the chip fills with the Member's color, text turns white, and a check replaces the dot. "Cała rodzina" comes first with a people icon, is the default, and fills with ink. Choosing a person clears it; clearing the last person brings it back. Check, icon and dot take the same space, so that chips never move under the finger. In the form they stand between the name and the date.
 
 ### Members Screen
-"Członkowie rodziny" opens from the bottom of the main screen, for an Owner only. "Wróć" at the top left; one row per person with dot, name and "Zmień imię", which turns the row into a field with "Zapisz" and "Anuluj"; below, "Nowa osoba" asks for nothing but a name.
+"Członkowie rodziny" opens from "Zmień członków rodziny" in Ustawienia, for an Owner only, and "Wróć" leads back there. "Wróć" at the top left; one row per person with dot, name and "Zmień imię", which turns the row into a field with "Zapisz" and "Anuluj"; below, "Nowa osoba" asks for nothing but a name.
+
+### Family Block and Settings
+**Family block:** the last thing on the main screen, a grey block (Fill, rounded 0.75rem, no shadow) with the family's name and "Ustawienia" with a gear. Everything sits on the left, because "Dodaj" floats over the right side while the page scrolls, and "Dodaj" comes to rest below the block.
+
+**Ustawienia:** one screen in sections split by a thin line. "Rodzina: <name>" lists every Member with their dot, then "Zmień członków rodziny" for an Owner. "Konto" has "Wyloguj się" opposite its heading and the e-mail below. Text size (#7) and the Calendar Feed (#16) add their own sections here.
+
+**Icons in text buttons:** "Ustawienia" (gear), "Wróć" (arrow) and "Wyloguj się" (door) lead with an icon; the word always stays.
 
 ### Form Fields
 **New event:** grey blocks (Fill, rounded 0.75rem) whose rows are fields, split by a thin white line. The whole row is the target. Labels never disappear, and nothing that looks like a value is a label.

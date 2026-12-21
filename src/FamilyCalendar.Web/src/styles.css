@@ -636,20 +636,45 @@ form {
   margin-top: 0.5rem;
 }
 
-.calendar footer {
-  margin-top: 1.5rem;
+/* The family block: everything on the left, because "Dodaj" floats over the right side while the page scrolls,
+   and a gap below, where "Dodaj" comes to rest. */
+.family {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 1.5rem 0 1rem;
+  padding: 1rem 1rem 0.25rem;
+  border-radius: 0.75rem;
+  background: var(--fill);
 }
 
-.calendar footer h2 {
-  color: var(--soft);
-  font-size: 1rem;
+.family h2 {
+  font-size: 1.125rem;
+}
+
+.family .button-text:hover {
+  background: var(--fill-hover);
+}
+
+/* A text button may lead with an icon; the word always stays. */
+.button-text:has(.icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.button-text .icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 /* Lines the text of the buttons up with the text around them. */
 .later > .button-text,
 .form-actions .button-text,
 .load-error .button-text,
-.calendar footer .button-text,
+.family .button-text,
+.settings section > .button-text,
 .form-bar .button-text {
   margin-left: -0.75rem;
 }
@@ -773,6 +798,55 @@ form {
   margin: 0 0.25rem;
 }
 
+.settings {
+  gap: 1rem;
+  padding-top: 0;
+}
+
+.settings .form-bar {
+  margin-bottom: -1rem;
+}
+
+.settings section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.settings section + section {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--fill-hover);
+}
+
+.settings h2 {
+  font-size: 1.125rem;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+/* A heading with its action opposite; an error drops to its own line. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.section-head .button-text {
+  margin-right: -0.75rem;
+}
+
+.section-head .error {
+  flex-basis: 100%;
+}
+
 .members {
   gap: 1rem;
   padding-top: 0;
@@ -788,6 +862,11 @@ form {
 
 .members form {
   gap: 0.75rem;
+}
+
+/* "Dodaj osobę" stands alone, at the right, like the other actions that create something. */
+.members section .form-actions {
+  justify-content: flex-end;
 }
 
 .members li form {

@@ -1,13 +1,14 @@
 import { useLayoutEffect, useState } from 'react'
 import type { MyFamily } from '../api'
 import { MembersScreen } from '../MembersScreen'
+import { SettingsScreen } from '../SettingsScreen'
 import { AddEventForm } from './AddEventForm'
 import { Calendar } from './Calendar'
 import { monthOf, type Day, type Month } from './dates'
 import { useToday } from './useToday'
 
-/** Switches between the Calendar, the form for a new event and the Members, and remembers which day is being viewed. */
-export function CalendarScreen({ families }: { families: [MyFamily, ...MyFamily[]] }) {
+/** Switches between the Calendar, the form for a new event, the settings and the Members, and remembers which day is being viewed. */
+export function CalendarScreen({ families, email }: { families: [MyFamily, ...MyFamily[]]; email: string }) {
   const today = useToday()
   // Null follows today, also past midnight.
   const [viewed, setViewed] = useState<{ day: Day; month: Month } | null>(null)
@@ -16,7 +17,7 @@ export function CalendarScreen({ families }: { families: [MyFamily, ...MyFamily[
   const view = (nextDay: Day, nextMonth = monthOf(nextDay)) =>
     setViewed(nextDay === today && nextMonth === monthOf(today) ? null : { day: nextDay, month: nextMonth })
 
-  const [screen, setScreen] = useState<'calendar' | 'newEvent' | 'members'>('calendar')
+  const [screen, setScreen] = useState<'calendar' | 'newEvent' | 'settings' | 'members'>('calendar')
   const [justSaved, setJustSaved] = useState(false)
   // Each screen starts from its top.
   useLayoutEffect(() => {
@@ -24,7 +25,17 @@ export function CalendarScreen({ families }: { families: [MyFamily, ...MyFamily[
   }, [screen])
 
   const [family] = families
-  if (screen === 'members') return <MembersScreen family={family} onBack={() => setScreen('calendar')} />
+  if (screen === 'members') return <MembersScreen family={family} onBack={() => setScreen('settings')} />
+  if (screen === 'settings') {
+    return (
+      <SettingsScreen
+        family={family}
+        email={email}
+        onBack={() => setScreen('calendar')}
+        onMembers={family.member.role === 'owner' ? () => setScreen('members') : undefined}
+      />
+    )
+  }
 
   if (screen === 'newEvent') {
     return (
@@ -55,14 +66,10 @@ export function CalendarScreen({ families }: { families: [MyFamily, ...MyFamily[
         setJustSaved(false)
         setScreen('newEvent')
       }}
-      onMembers={
-        family.member.role === 'owner'
-          ? () => {
-              setJustSaved(false)
-              setScreen('members')
-            }
-          : undefined
-      }
+      onSettings={() => {
+        setJustSaved(false)
+        setScreen('settings')
+      }}
     />
   )
 }
