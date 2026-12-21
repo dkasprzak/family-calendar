@@ -4,13 +4,14 @@ import type { Invitable, MyFamily, Person } from './api'
 import { Icon } from './calendar/Icon'
 import { LoadError } from './calendar/LoadError'
 import { invitableQuery } from './invite/invites'
-import { MemberInvite } from './invite/MemberInvite'
+import { useMemberInvite } from './invite/MemberInvite'
 import { useAddMember, useRenameMember } from './members'
 import { explain } from './messages'
 import { newId } from './newId'
 import { Button } from './ui/Button'
 import { Cells, TextCell } from './ui/Cells'
 import { Form, FormError } from './ui/Form'
+import { Menu } from './ui/Menu'
 import { PersonName } from './ui/Person'
 
 /** Where an Owner says who is in the Family, also people who will never log in. */
@@ -59,13 +60,14 @@ type MemberRowProps = {
 
 function MemberRow({ family, member, invitable }: MemberRowProps) {
   const rename = useRenameMember(family.id)
+  const invite = useMemberInvite({ familyId: family.id, familyName: family.name, member, invitable })
   const [isEditing, setIsEditing] = useState(false)
   const [name, setName] = useState('')
-  const change = useRef<HTMLButtonElement>(null)
+  const more = useRef<HTMLButtonElement>(null)
   const wasEditing = useRef(false)
   // The focus goes back to the button it came from, once that button is there again.
   useEffect(() => {
-    if (!isEditing && wasEditing.current) change.current?.focus()
+    if (!isEditing && wasEditing.current) more.current?.focus()
     wasEditing.current = isEditing
   }, [isEditing])
   const close = () => {
@@ -94,26 +96,22 @@ function MemberRow({ family, member, invitable }: MemberRowProps) {
     <li>
       <div className="member">
         <PersonName person={member} />
-        <Button
-          kind="text"
-          ref={change}
-          aria-label={`Zmień imię: ${member.name}`}
-          onClick={() => {
-            setName(member.name)
-            setIsEditing(true)
-          }}
-        >
-          Zmień imię
-        </Button>
-      </div>
-      {invitable && (
-        <MemberInvite
-          familyId={family.id}
-          familyName={family.name}
-          member={member}
-          activeUntil={invitable.activeUntil}
+        <Menu
+          ref={more}
+          label={`Więcej: ${member.name}`}
+          items={[
+            {
+              label: 'Zmień imię',
+              onSelect: () => {
+                setName(member.name)
+                setIsEditing(true)
+              },
+            },
+            ...invite.actions,
+          ]}
         />
-      )}
+      </div>
+      {invite.status}
     </li>
   )
 }

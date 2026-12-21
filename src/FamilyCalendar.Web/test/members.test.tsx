@@ -1,10 +1,17 @@
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { anEvent, familyOf, ready, startFakeApi } from './fakeApi'
 import { dayPlan as plan, dotColors, openApp, type Screen } from './openApp'
 
 const members = (screen: Screen) => screen.getByRole('list', { name: 'Członkowie rodziny' }).getByRole('listitem')
 const newName = (screen: Screen) => screen.getByLabelText('Imię nowej osoby')
 const add = (screen: Screen) => screen.getByRole('button', { name: 'Dodaj osobę' })
+
+/** Opens the menu beside a person and picks one of its actions. */
+async function choose(screen: Screen, name: string, action: string) {
+  await screen.getByRole('button', { name: `Więcej: ${name}` }).click()
+  await screen.getByRole('menuitem', { name: action }).click()
+}
 
 async function openMembers() {
   const screen = await openApp()
@@ -48,8 +55,7 @@ test('a changed name shows everywhere, also in events', async () => {
   await screen.getByRole('button', { name: 'Ustawienia' }).click()
   await screen.getByRole('button', { name: 'Zmień członków rodziny' }).click()
 
-  const change = screen.getByRole('button', { name: 'Zmień imię: Zosia' })
-  await change.click()
+  await choose(screen, 'Zosia', 'Zmień imię')
   const name = screen.getByLabelText('Imię', { exact: true })
   await expect.element(name).toHaveFocus()
   await expect.element(name).toHaveValue('Zosia')
@@ -58,7 +64,7 @@ test('a changed name shows everywhere, also in events', async () => {
 
   await expect.element(members(screen).nth(1).getByText('Zofia', { exact: true })).toBeVisible()
   await expect.element(name).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Zmień imię: Zofia' })).toHaveFocus()
+  await expect.element(screen.getByRole('button', { name: 'Więcej: Zofia' })).toHaveFocus()
   await screen.getByRole('button', { name: 'Wróć' }).click()
   await screen.getByRole('button', { name: 'Wróć' }).click()
   await expect.element(plan(screen).getByText('Cały dzień, Zofia')).toBeVisible()
@@ -67,7 +73,7 @@ test('a changed name shows everywhere, also in events', async () => {
 test('changing a name can be given up', async () => {
   startFakeApi(familyOf('Krysia', 'Zosia'))
   const screen = await openMembers()
-  await screen.getByRole('button', { name: 'Zmień imię: Zosia' }).click()
+  await choose(screen, 'Zosia', 'Zmień imię')
   await screen.getByLabelText('Imię', { exact: true }).fill('Ola')
   await screen.getByRole('button', { name: 'Anuluj' }).click()
 
@@ -144,10 +150,13 @@ test('an owner invites somebody without an account and sends them the link', asy
   api.invitable = [{ memberId: 'm2', activeUntil: null }]
   const screen = await openMembers()
   await expect.element(members(screen).nth(1).getByText('Nie korzysta jeszcze z aplikacji.')).toBeVisible()
-  // Krysia has an Account already.
-  await expect.element(members(screen).nth(0).getByRole('button', { name: /^Zaproś/ })).not.toBeInTheDocument()
+  // Krysia has an Account already: nothing to invite her to, and no line about it.
+  await screen.getByRole('button', { name: 'Więcej: Krysia' }).click()
+  await expect.element(screen.getByRole('menuitem')).toHaveTextContent('Zmień imię')
+  await screen.getByRole('button', { name: 'Więcej: Krysia' }).click()
+  await expect.element(screen.getByRole('menu')).not.toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'Zaproś: Zosia' }).click()
+  await choose(screen, 'Zosia', 'Zaproś')
 
   const link = screen.getByLabelText('Link dla: Zosia')
   await expect.element(link).toHaveValue(`${location.origin}/invite#invite-1`)
@@ -167,13 +176,14 @@ test('an owner replaces a link with a new one, or revokes it', async () => {
   const screen = await openMembers()
   await expect.element(screen.getByText('Zaproszenie ważne do 20 grudnia.')).toBeVisible()
 
-  await screen.getByRole('button', { name: 'Nowy link: Zosia' }).click()
+  await choose(screen, 'Zosia', 'Nowy link')
   await expect.element(screen.getByLabelText('Link dla: Zosia')).toHaveValue(`${location.origin}/invite#invite-1`)
   await screen.getByRole('button', { name: 'Gotowe' }).click()
-  await screen.getByRole('button', { name: 'Unieważnij zaproszenie: Zosia' }).click()
+  await choose(screen, 'Zosia', 'Unieważnij zaproszenie')
 
   await expect.element(screen.getByText('Nie korzysta jeszcze z aplikacji.')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Zaproś: Zosia' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Więcej: Zosia' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Zaproś' })).toBeVisible()
 })
 
 test('a link that could not be made is explained, and trying again works', async () => {
@@ -182,10 +192,10 @@ test('a link that could not be made is explained, and trying again works', async
   api.failures['POST /api/families/f1/members/:id/invites'] = 500
   const screen = await openMembers()
 
-  await screen.getByRole('button', { name: 'Zaproś: Zosia' }).click()
+  await choose(screen, 'Zosia', 'Zaproś')
   await expect.element(members(screen).nth(1).getByText(/Coś poszło nie tak/)).toBeVisible()
   api.failures = {}
-  await screen.getByRole('button', { name: 'Zaproś: Zosia' }).click()
+  await choose(screen, 'Zosia', 'Zaproś')
 
   await expect.element(screen.getByLabelText('Link dla: Zosia')).toHaveValue(`${location.origin}/invite#invite-2`)
 })
@@ -200,5 +210,22 @@ test('without knowing who can be invited the members screen says so', async () =
   api.invitable = [{ memberId: 'm2', activeUntil: null }]
   await screen.getByRole('button', { name: 'Spróbuj ponownie' }).click()
 
-  await expect.element(screen.getByRole('button', { name: 'Zaproś: Zosia' })).toBeVisible()
+  await expect.element(screen.getByText('Nie korzysta jeszcze z aplikacji.')).toBeVisible()
+})
+
+test('a menu closes with Escape or a tap elsewhere, and the focus goes back to its button', async () => {
+  startFakeApi(familyOf('Krysia', 'Zosia'))
+  const screen = await openMembers()
+  const more = screen.getByRole('button', { name: 'Więcej: Zosia' })
+
+  await more.click()
+  await expect.element(more).toHaveAttribute('aria-expanded', 'true')
+  await expect.element(screen.getByRole('menuitem', { name: 'Zmień imię' })).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(screen.getByRole('menu')).not.toBeInTheDocument()
+  await expect.element(more).toHaveFocus()
+
+  await more.click()
+  await screen.getByRole('heading', { name: 'Członkowie rodziny' }).click()
+  await expect.element(screen.getByRole('menu')).not.toBeInTheDocument()
 })

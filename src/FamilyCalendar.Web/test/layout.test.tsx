@@ -76,7 +76,8 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
     async (s) => {
       await s.getByRole('button', { name: 'Ustawienia' }).click()
       await s.getByRole('button', { name: 'Zmień członków rodziny' }).click()
-      await s.getByRole('button', { name: /^Zmień imię: Konst/ }).click()
+      await s.getByRole('button', { name: /^Więcej: Konst/ }).click()
+      await s.getByRole('menuitem', { name: 'Zmień imię' }).click()
       await s.getByLabelText('Imię', { exact: true }).fill('')
       await s.getByRole('button', { name: 'Zapisz' }).click()
       await expect.element(s.getByText('Wpisz imię.')).toBeVisible()
@@ -89,9 +90,22 @@ const screens: [name: string, me: Me, path: string, reach: (screen: Screen) => P
     async (s) => {
       await s.getByRole('button', { name: 'Ustawienia' }).click()
       await s.getByRole('button', { name: 'Zmień członków rodziny' }).click()
-      await expect.element(s.getByRole('button', { name: /^Unieważnij zaproszenie: Aleksandra 0$/ })).toBeVisible()
-      await s.getByRole('button', { name: /^Zaproś: Konst/ }).click()
+      await expect.element(s.getByText(/^Zaproszenie ważne do/).first()).toBeVisible()
+      await s.getByRole('button', { name: /^Więcej: Konst/ }).click()
+      await s.getByRole('menuitem', { name: 'Zaproś' }).click()
       await expect.element(s.getByLabelText(/^Link dla: Konst/)).toBeVisible()
+    },
+  ],
+  [
+    'menu of a member',
+    bigFamily,
+    '/',
+    async (s) => {
+      await s.getByRole('button', { name: 'Ustawienia' }).click()
+      await s.getByRole('button', { name: 'Zmień członków rodziny' }).click()
+      // The widest the menu gets, for a person whose link works.
+      await s.getByRole('button', { name: 'Więcej: Aleksandra 0' }).click()
+      await expect.element(s.getByRole('menuitem', { name: 'Unieważnij zaproszenie' })).toBeVisible()
     },
   ],
   [

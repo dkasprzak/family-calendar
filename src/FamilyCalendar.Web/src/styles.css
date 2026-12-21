@@ -944,9 +944,54 @@ form {
   font-size: 1.125rem;
 }
 
-.member .button-text {
-  flex: none;
+.member .menu {
   margin-right: -0.75rem;
+}
+
+/* A person's actions: three dots, and below them a short list, framed by a line instead of a shadow, which only
+   "Dodaj" casts (DESIGN.md). */
+.menu {
+  position: relative;
+  flex: none;
+}
+
+.menu-button {
+  color: var(--soft);
+}
+
+.menu-list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.25rem 0;
+  border: 1px solid var(--field-border);
+  border-radius: 0.75rem;
+  background: var(--ground);
+}
+
+.menu-list button {
+  min-height: var(--target);
+  padding: 0 1rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-list button:hover {
+  background: var(--fill);
+}
+
+/* Inside the frame, so that the line around the menu does not cut it. */
+.menu-list button:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Under the name of somebody without an Account: whether a link of theirs works, and what to do about it. */
@@ -959,6 +1004,11 @@ form {
 
 .invite .form-actions {
   align-items: center;
+}
+
+/* The line under a name sits close to it. */
+.member + .invite {
+  margin-top: -0.5rem;
 }
 
 .invite p[role='status']:empty {

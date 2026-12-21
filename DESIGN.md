@@ -321,8 +321,9 @@ Up to six next events that start after the selected day, as rows without a backg
 Grey pills answering "Kogo dotyczy?", each with a dot and a name, wrapping onto new lines. Selected: the chip fills with the Member's color, text turns white, and a check replaces the dot. "Cała rodzina" comes first with a people icon, is the default, and fills with ink. Choosing a person clears it; clearing the last person brings it back. Check, icon and dot take the same space, so that chips never move under the finger. In the form they stand between the name and the date.
 
 ### Members Screen
-"Członkowie rodziny" opens from "Zmień członków rodziny" in Ustawienia, for an Owner only, and "Wróć" leads back there. "Wróć" at the top left; one row per person with dot, name and "Zmień imię", which turns the row into a field with "Zapisz" and "Anuluj"; below, "Nowa osoba" asks for nothing but a name.
-- **Invites:** under the name of somebody without an Account, a soft line says "Nie korzysta jeszcze z aplikacji." with "Zaproś", or "Zaproszenie ważne do 25 grudnia." with "Nowy link" and "Unieważnij", as text buttons on the left. A new link replaces the one before.
+"Członkowie rodziny" opens from "Zmień członków rodziny" in Ustawienia, for an Owner only, and "Wróć" leads back there. "Wróć" at the top left; one row per person with dot, name and, at the right, three dots that open that person's menu; below, "Nowa osoba" asks for nothing but a name.
+- **The menu:** a white list below the dots, framed by a 1px Field Border line and rounded 0.75rem, with no shadow; each action is a whole 48px row in Ink, grey on hover. "Zmień imię" turns the row into a field with "Zapisz" and "Anuluj". For somebody without an Account the menu adds "Zaproś", or "Nowy link" and "Unieważnij zaproszenie" while a link works. A tap elsewhere or Escape closes it, and the focus goes back to the dots.
+- **Invites:** under the name of somebody without an Account, a soft line says "Nie korzysta jeszcze z aplikacji." or "Zaproszenie ważne do 25 grudnia.", so the Owner sees who was invited without opening anything. A new link replaces the one before.
 - **The link:** shown once, right after it is made, in a read-only field "Link dla: <name>" with the hint "Działa 7 dni i tylko raz." Below: "Udostępnij" (the phone's share sheet, where there is one) as the filled button, "Kopiuj link" and "Gotowe".
 
 ### Invite Screens
@@ -333,7 +334,7 @@ The link opens one screen with the family's name in the heading, who invites and
 
 **Ustawienia:** one screen in sections split by a thin line. "Rodzina: <name>" lists every Member with their dot, then "Zmień członków rodziny" for an Owner. "Rozmiar tekstu" lists the four sizes as radio rows, each a whole 48px row; a choice takes effect at once, so the person sees it before leaving, and comes back with a red sentence if it could not be saved. "Konto" has "Wyloguj się" opposite its heading and the e-mail below. The Calendar Feed (#16) adds its own section here.
 
-**Icons in text buttons:** "Ustawienia" (gear), "Wróć" (arrow) and "Wyloguj się" (door) lead with an icon; the word always stays.
+**Icons in text buttons:** "Ustawienia" (gear), "Wróć" (arrow) and "Wyloguj się" (door) lead with an icon; the word always stays. The one exception is the three dots of a person's menu on the Members Screen, a sign familiar from every phone: they stand alone, named "Więcej: <name>" for screen readers, because a word repeated in every row would crowd the names.
 
 ### Form Fields
 **New event:** grey blocks (Fill, rounded 0.75rem) whose rows are fields, split by a thin white line. The whole row is the target. Labels never disappear, and nothing that looks like a value is a label.
@@ -358,7 +359,7 @@ Do not treat today's behavior here as a rule.
 - **Do** open every search result with its date and time at 1.625rem, weight 600.
 - **Do** put a name beside a Member's dot everywhere outside the grid.
 - **Do** keep every target at least 48px high, and check 360px at text scales 0.875, 1, 1.2 and 1.45.
-- **Do** give every icon a visible word, or place it inside a labelled field.
+- **Do** give every icon a visible word, or place it inside a labelled field. Only a person's three-dot menu stands alone.
 - **Do** keep Cancelled Events visible: struck through, with the word "Odwołane".
 - **Do** check that a new Member color passes 4.5:1 against both white and the grey fill (#eef1f5), and is clearly neither blue nor alert red.
 - **Do** write interface text in short, everyday Polish.
