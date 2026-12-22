@@ -6,8 +6,8 @@ import { forgetEvents } from './calendar/events'
 import { ConsentScreen } from './ConsentScreen'
 import { CreateFamilyScreen } from './CreateFamilyScreen'
 import { InviteScreen } from './invite/InviteScreen'
-import { forgetPendingInvite, loadPendingInvite, savePendingInvite } from './invite/invites'
 import { JoinScreen } from './invite/JoinScreen'
+import { usePendingInvite } from './invite/pendingInvite'
 import { LinkScreen } from './login/LinkScreen'
 import { LoginScreen } from './login/LoginScreen'
 import { meQuery } from './me'
@@ -21,8 +21,8 @@ const readInviteToken = () => (location.pathname === '/invite' ? location.hash.s
 export function App() {
   const [linkToken, setLinkToken] = useState(readLinkToken)
   const [inviteToken, setInviteToken] = useState(readInviteToken)
-  // Chosen on the Invite's screen, and accepted once the person has an Account.
-  const [pendingInvite, setPendingInvite] = useState(loadPendingInvite)
+  const pendingInvite = usePendingInvite()
+  const forgetPendingInvite = pendingInvite.forget
   const me = useQuery(meQuery)
   const client = useQueryClient()
   const isLoggedOut = me.data?.status === 'loggedOut'
@@ -32,12 +32,9 @@ export function App() {
   // Somebody who leaves takes their Invite with them: the next person on this phone must not join with it.
   const wasLoggedIn = useRef(false)
   useEffect(() => {
-    if (isLoggedOut && wasLoggedIn.current) {
-      forgetPendingInvite()
-      setPendingInvite(null)
-    }
+    if (isLoggedOut && wasLoggedIn.current) forgetPendingInvite()
     if (me.data) wasLoggedIn.current = !isLoggedOut
-  }, [isLoggedOut, me.data])
+  }, [isLoggedOut, me.data, forgetPendingInvite])
   useTextSizeOnScreen(hasAccount(me.data) ? me.data.textSize : undefined)
 
   if (linkToken !== null) {
@@ -54,8 +51,7 @@ export function App() {
       setInviteToken(null)
     }
     const join = () => {
-      savePendingInvite(inviteToken)
-      setPendingInvite(inviteToken)
+      pendingInvite.save(inviteToken)
       leave()
     }
     return <InviteScreen token={inviteToken} onJoin={join} onLeave={leave} />
@@ -72,12 +68,8 @@ export function App() {
     ) : null
   }
 
-  if (pendingInvite !== null && hasAccount(me.data)) {
-    const done = () => {
-      forgetPendingInvite()
-      setPendingInvite(null)
-    }
-    return <JoinScreen token={pendingInvite} onDone={done} />
+  if (pendingInvite.token !== null && hasAccount(me.data)) {
+    return <JoinScreen token={pendingInvite.token} onDone={pendingInvite.forget} />
   }
 
   switch (me.data.status) {

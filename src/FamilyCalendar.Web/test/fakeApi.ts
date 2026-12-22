@@ -5,7 +5,7 @@ import {
   type CalendarEvent,
   type FamilyNeeded,
   type Found,
-  type Invitable,
+  type InviteStatus,
   type InviteView,
   type Me,
   type Person,
@@ -86,7 +86,7 @@ export function startFakeApi(initial: Me) {
     /** The token of every Invite accepted. */
     acceptedInvites: [] as string[],
     /** The Members of the first Family without an Account, as the Owner is told about them. */
-    invitable: [] as Invitable[],
+    inviteStatuses: [] as InviteStatus[],
     /** Every link made for a Member, as [memberId, token], failed attempts included. */
     madeInvites: [] as [string, string][],
     /** Replace to make an endpoint fail with this status. */
@@ -252,7 +252,7 @@ export function startFakeApi(initial: Me) {
     }),
     http.get('/api/families/f1/invites', () => {
       const failure = state.failures['GET /api/families/f1/invites']
-      return failure ? problem(failure) : HttpResponse.json(state.invitable)
+      return failure ? problem(failure) : HttpResponse.json(state.inviteStatuses)
     }),
     http.post('/api/families/f1/members/:id/invites', ({ params }) => {
       const memberId = String(params.id)
@@ -261,13 +261,13 @@ export function startFakeApi(initial: Me) {
       const failure = state.failures['POST /api/families/f1/members/:id/invites']
       if (failure) return problem(failure)
       const expiresAt = '2026-12-25T09:00:00Z'
-      state.invitable = state.invitable.map((i) => (i.memberId === memberId ? { ...i, activeUntil: expiresAt } : i))
+      state.inviteStatuses = state.inviteStatuses.map((i) => (i.memberId === memberId ? { ...i, activeUntil: expiresAt } : i))
       return HttpResponse.json({ link: `${location.origin}/invite#${token}`, expiresAt }, { status: 201 })
     }),
     http.delete('/api/families/f1/members/:id/invites', ({ params }) => {
       const failure = state.failures['DELETE /api/families/f1/members/:id/invites']
       if (failure) return problem(failure)
-      state.invitable = state.invitable.map((i) => (i.memberId === params.id ? { ...i, activeUntil: null } : i))
+      state.inviteStatuses = state.inviteStatuses.map((i) => (i.memberId === params.id ? { ...i, activeUntil: null } : i))
       return noContent()
     }),
     post('/api/logout', () => {

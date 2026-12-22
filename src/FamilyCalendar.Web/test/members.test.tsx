@@ -147,7 +147,7 @@ test('only an owner is offered to manage members', async () => {
 
 test('an owner invites somebody without an account and sends them the link', async () => {
   const api = startFakeApi(familyOf('Krysia', 'Zosia'))
-  api.invitable = [{ memberId: 'm2', activeUntil: null }]
+  api.inviteStatuses = [{ memberId: 'm2', activeUntil: null }]
   const screen = await openMembers()
   await expect.element(members(screen).nth(1).getByText('Nie korzysta jeszcze z aplikacji.')).toBeVisible()
   // Krysia has an Account already: nothing to invite her to, and no line about it.
@@ -172,7 +172,7 @@ test('an owner invites somebody without an account and sends them the link', asy
 
 test('an owner replaces a link with a new one, or revokes it', async () => {
   const api = startFakeApi(familyOf('Krysia', 'Zosia'))
-  api.invitable = [{ memberId: 'm2', activeUntil: '2026-12-20T09:00:00Z' }]
+  api.inviteStatuses = [{ memberId: 'm2', activeUntil: '2026-12-20T09:00:00Z' }]
   const screen = await openMembers()
   await expect.element(screen.getByText('Zaproszenie ważne do 20 grudnia.')).toBeVisible()
 
@@ -188,7 +188,7 @@ test('an owner replaces a link with a new one, or revokes it', async () => {
 
 test('a link that could not be made is explained, and trying again works', async () => {
   const api = startFakeApi(familyOf('Krysia', 'Zosia'))
-  api.invitable = [{ memberId: 'm2', activeUntil: null }]
+  api.inviteStatuses = [{ memberId: 'm2', activeUntil: null }]
   api.failures['POST /api/families/f1/members/:id/invites'] = 500
   const screen = await openMembers()
 
@@ -207,7 +207,7 @@ test('without knowing who can be invited the members screen says so', async () =
   await expect.element(screen.getByText(/Nie udało się wczytać zaproszeń/)).toBeVisible()
 
   api.failures = {}
-  api.invitable = [{ memberId: 'm2', activeUntil: null }]
+  api.inviteStatuses = [{ memberId: 'm2', activeUntil: null }]
   await screen.getByRole('button', { name: 'Spróbuj ponownie' }).click()
 
   await expect.element(screen.getByText('Nie korzysta jeszcze z aplikacji.')).toBeVisible()

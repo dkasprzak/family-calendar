@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace FamilyCalendar.Api.Families;
 
 /// <summary>A one-off, expiring chance to attach an Account to one Member who has none yet.</summary>
@@ -25,4 +27,11 @@ public sealed class Invite
     public DateTimeOffset? UsedAt { get; set; }
 
     public DateTimeOffset? RevokedAt { get; set; }
+
+    /// <summary>
+    /// Whether its link still works: nobody used it, nobody revoked it and it has not expired. An expression, so that
+    /// the database checks it.
+    /// </summary>
+    public static Expression<Func<Invite, bool>> IsActive(DateTimeOffset now) =>
+        i => i.UsedAt == null && i.RevokedAt == null && i.ExpiresAt > now;
 }

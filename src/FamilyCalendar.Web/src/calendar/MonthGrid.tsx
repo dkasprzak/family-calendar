@@ -17,7 +17,7 @@ import {
   type Month,
 } from './dates'
 import { busyPeople, hours, isOn, lastDayOf } from './events'
-import { Icon } from './Icon'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   month: Month

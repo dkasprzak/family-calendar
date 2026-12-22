@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Button } from '../ui/Button'
-import { Icon } from './Icon'
+import { Icon } from '../ui/Icon'
 
 /** Always in reach at the top of the Calendar; searches while somebody types. */
 export function SearchBar({ text, onChange }: { text: string; onChange: (text: string) => void }) {

@@ -196,7 +196,7 @@ test.for(cases)('%s fits a 360 px phone', async ([, me, path, reach, scale]) => 
     expired: { ...invite, state: 'expired' },
     'own-family': { ...invite, state: 'valid' },
   }
-  api.invitable = big.families[0].members
+  api.inviteStatuses = big.families[0].members
     .slice(1)
     .map(({ id }, i) => ({ memberId: id, activeUntil: i % 2 ? '2027-09-30T09:00:00Z' : null }))
   api.found['lekarz październik'] = {

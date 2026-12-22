@@ -9,7 +9,7 @@ import { Form, FormError } from '../ui/Form'
 import { ConcernsField } from './ConcernsField'
 import { daysTitle, dayTitle, monthOf, type Day } from './dates'
 import { monthEventsQuery, rememberSavedEvent } from './events'
-import { Icon } from './Icon'
+import { Icon } from '../ui/Icon'
 import { LoadError } from './LoadError'
 import { MonthGrid } from './MonthGrid'
 

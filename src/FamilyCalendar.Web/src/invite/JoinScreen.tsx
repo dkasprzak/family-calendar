@@ -1,13 +1,13 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
-import { api, ApiError } from '../api'
+import { api } from '../api'
 import { useRefreshMe } from '../me'
 import { explain } from '../messages'
 import { Button } from '../ui/Button'
 import { FormError } from '../ui/Form'
 import { Screen } from '../ui/Screen'
 import { BrokenLink, InviteProblem } from './InviteScreen'
-import { inviteIn } from './invites'
+import { inviteFailure } from './inviteFailures'
 
 /** Accepts an Invite the person already chose to accept, as soon as they have an Account. */
 export function JoinScreen({ token, onDone }: { token: string; onDone: () => void }) {
@@ -28,8 +28,9 @@ export function JoinScreen({ token, onDone }: { token: string; onDone: () => voi
     mutate()
   }, [mutate])
 
-  const view = inviteIn(accept.error)
-  if (view && accept.error instanceof ApiError && accept.error.status === 409) {
+  const failure = inviteFailure(accept.error)
+  if (failure?.kind === 'alreadyMember') {
+    const { view } = failure
     return (
       <Screen key="member" title="Już jesteś w tej rodzinie">
         <p>Twoje konto należy już do rodziny {view.familyName}, więc nie dołączasz drugi raz.</p>
@@ -41,9 +42,9 @@ export function JoinScreen({ token, onDone }: { token: string; onDone: () => voi
     )
   }
 
-  if (view) return <InviteProblem view={view} action="Dalej" onAction={onDone} />
+  if (failure?.kind === 'closed') return <InviteProblem view={failure.view} action="Dalej" onAction={onDone} />
 
-  if (accept.error instanceof ApiError && accept.error.status === 404) return <BrokenLink action="Dalej" onAction={onDone} />
+  if (failure?.kind === 'broken') return <BrokenLink action="Dalej" onAction={onDone} />
 
   if (accept.isError) {
     return (

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, ApiError, type InviteView } from '../api'
+import { api } from '../api'
 import { Button } from '../ui/Button'
 import { Screen } from '../ui/Screen'
+import { inviteFailure, isClosed, type ClosedInviteView } from './inviteFailures'
 
 type Props = {
   token: string
@@ -13,9 +14,10 @@ type Props = {
 /** What an Invite's link opens: whose it is, before anything happens, or why it no longer works. */
 export function InviteScreen({ token, onJoin, onLeave }: Props) {
   const invite = useQuery({ queryKey: ['invite', token], queryFn: () => api.openInvite(token) })
+  const view = invite.data
 
-  if (invite.data?.state === 'valid') {
-    const { familyName, memberName, invitedBy } = invite.data
+  if (view && !isClosed(view)) {
+    const { familyName, memberName, invitedBy } = view
     return (
       <Screen key="valid" title={`Zaproszenie do rodziny ${familyName}`}>
         <p>{invitedBy} zaprasza Cię do wspólnego kalendarza rodziny.</p>
@@ -27,9 +29,9 @@ export function InviteScreen({ token, onJoin, onLeave }: Props) {
     )
   }
 
-  if (invite.data) return <InviteProblem view={invite.data} action="Przejdź do aplikacji" onAction={onLeave} />
+  if (view) return <InviteProblem view={view} action="Przejdź do aplikacji" onAction={onLeave} />
 
-  if (invite.error instanceof ApiError && invite.error.status === 404) {
+  if (inviteFailure(invite.error)?.kind === 'broken') {
     return <BrokenLink action="Przejdź do aplikacji" onAction={onLeave} />
   }
 
@@ -51,7 +53,7 @@ export function InviteScreen({ token, onJoin, onLeave }: Props) {
   )
 }
 
-const problems: Record<Exclude<InviteView['state'], 'valid'>, [title: string, why: string]> = {
+const problems: Record<ClosedInviteView['state'], [title: string, why: string]> = {
   expired: ['To zaproszenie wygasło', 'Zaproszenie działa przez 7 dni.'],
   used: ['To zaproszenie zostało już użyte', 'Zaproszenie działa tylko raz.'],
   revoked: ['To zaproszenie zostało unieważnione', 'Zamiast niego może być już nowe.'],
@@ -60,8 +62,8 @@ const problems: Record<Exclude<InviteView['state'], 'valid'>, [title: string, wh
 type ActionProps = { action: string; onAction: () => void }
 
 /** Says what happened to the link and who can send a new one. */
-export function InviteProblem({ view, action, onAction }: ActionProps & { view: InviteView }) {
-  const [title, why] = problems[view.state === 'valid' ? 'used' : view.state]
+export function InviteProblem({ view, action, onAction }: ActionProps & { view: ClosedInviteView }) {
+  const [title, why] = problems[view.state]
   return (
     <Screen key={view.state} title={title}>
       <p>{why}</p>

@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { Person } from '../api'
 import { colorOf, Dot } from '../ui/Person'
-import { Icon } from './Icon'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   members: Person[]

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { Invitable, Person } from '../api'
+import type { InviteStatus, MyFamily, Person } from '../api'
 import { dateTitle, dayInWarsaw } from '../calendar/dates'
 import { useToday } from '../calendar/useToday'
 import { explain } from '../messages'
@@ -7,32 +7,31 @@ import { Button } from '../ui/Button'
 import type { MenuItem } from '../ui/Menu'
 import { Cells, TextCell } from '../ui/Cells'
 import { FormError } from '../ui/Form'
-import { useCreateInvite, useRevokeInvite } from './invites'
+import { useCreateInvite, useRevokeInvite } from './inviteQueries'
 
 type Props = {
-  familyId: string
-  familyName: string
+  family: MyFamily
   member: Person
   /** Present for somebody without an Account. */
-  invitable: Invitable | undefined
+  inviteStatus: InviteStatus | undefined
 }
 
 /**
  * Lets an Owner invite somebody who has no Account yet, and take a link back: the actions for the person's menu, and
  * what stands under their name.
  */
-export function useMemberInvite({ familyId, familyName, member, invitable }: Props): {
+export function useMemberInvite({ family, member, inviteStatus }: Props): {
   actions: MenuItem[]
   status: ReactNode
 } {
   const today = useToday()
-  const create = useCreateInvite(familyId)
-  const revoke = useRevokeInvite(familyId)
+  const create = useCreateInvite(family.id)
+  const revoke = useRevokeInvite(family.id)
   // The token is never shown again, so the link stays here until the Owner is done with it.
   const [link, setLink] = useState<string | null>(null)
-  if (!invitable) return { actions: [], status: null }
+  if (!inviteStatus) return { actions: [], status: null }
 
-  const { activeUntil } = invitable
+  const { activeUntil } = inviteStatus
   const make: MenuItem = {
     label: activeUntil ? 'Nowy link' : 'Zaproś',
     icon: activeUntil ? 'link' : 'send',
@@ -51,7 +50,7 @@ export function useMemberInvite({ familyId, familyName, member, invitable }: Pro
     },
   }
   const failure = create.error ?? revoke.error
-  const line = create.isPending || revoke.isPending
+  const statusText = create.isPending || revoke.isPending
     ? 'Chwileczkę…'
     : activeUntil
       ? `Zaproszenie ważne do ${dateTitle(dayInWarsaw(new Date(activeUntil)), today)}.`
@@ -60,10 +59,10 @@ export function useMemberInvite({ familyId, familyName, member, invitable }: Pro
   return {
     actions: activeUntil ? [make, takeBack] : [make],
     status: link ? (
-      <InviteLink link={link} familyName={familyName} member={member} onDone={() => setLink(null)} />
+      <InviteLink link={link} familyName={family.name} member={member} onDone={() => setLink(null)} />
     ) : (
       <div className="invite">
-        <p className="soft">{line}</p>
+        <p className="soft">{statusText}</p>
         {failure && <FormError>{explain(failure)}</FormError>}
       </div>
     ),

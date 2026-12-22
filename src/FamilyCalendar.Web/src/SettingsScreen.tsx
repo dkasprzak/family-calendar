@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { MyFamily, TextSize } from './api'
-import { Icon } from './calendar/Icon'
+import { Icon } from './ui/Icon'
 import { LogOutButton } from './LogOutButton'
 import { textSizes, useChooseTextSize } from './textSize'
 import { Button } from './ui/Button'

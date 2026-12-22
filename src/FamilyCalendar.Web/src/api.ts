@@ -50,7 +50,7 @@ export type InviteView = {
 }
 
 /** A Member without an Account; `activeUntil` is null while no link of theirs works. */
-export type Invitable = { memberId: string; activeUntil: string | null }
+export type InviteStatus = { memberId: string; activeUntil: string | null }
 
 /** Who is using this device and what they still have to do before the Calendar. */
 export type Me = { status: 'loggedOut' } | { status: 'consentNeeded'; email: string } | FamilyNeeded | Ready
@@ -112,7 +112,7 @@ export const api = {
     (await send(`/api/events/search?${new URLSearchParams({ q: query })}`)).json(),
   createEvent: (event: CalendarEvent) =>
     post('/api/events', { ...event, concerns: event.concerns.map(({ id }) => id) }),
-  invitable: async (familyId: string): Promise<Invitable[]> => (await send(`/api/families/${familyId}/invites`)).json(),
+  inviteStatuses: async (familyId: string): Promise<InviteStatus[]> => (await send(`/api/families/${familyId}/invites`)).json(),
   /** Replaces the link made before, which stops working. */
   createInvite: async (familyId: string, memberId: string): Promise<{ link: string; expiresAt: string }> =>
     (await post(`/api/families/${familyId}/members/${memberId}/invites`)).json(),

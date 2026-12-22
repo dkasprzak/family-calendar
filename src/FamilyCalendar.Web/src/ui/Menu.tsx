@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { Icon, type IconShape } from '../calendar/Icon'
+import { Icon, type IconShape } from './Icon'
 
 export type MenuItem = {
   label: string
@@ -42,7 +42,7 @@ export function Menu({ label, items, ref }: Props) {
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [isOpen, button])
 
-  const move = (event: KeyboardEvent) => {
+  const handleKeyDown = (event: KeyboardEvent) => {
     const options = [...(list.current?.querySelectorAll('button') ?? [])]
     const at = options.indexOf(document.activeElement as HTMLButtonElement)
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
@@ -72,7 +72,7 @@ export function Menu({ label, items, ref }: Props) {
         <Icon shape="more" />
       </button>
       {isOpen && (
-        <div ref={list} id={id} role="menu" aria-label={label} className="menu-list" onKeyDown={move}>
+        <div ref={list} id={id} role="menu" aria-label={label} className="menu-list" onKeyDown={handleKeyDown}>
           {items.map((item) => (
             <Fragment key={item.label}>
               {item.isDestructive && <div role="separator" className="menu-separator" />}

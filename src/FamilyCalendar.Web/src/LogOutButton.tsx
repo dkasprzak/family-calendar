@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import { Icon } from './calendar/Icon'
+import { Icon } from './ui/Icon'
 import { explain } from './messages'
 import { Button } from './ui/Button'
 import { FormError } from './ui/Form'

@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import type { Invitable, MyFamily, Person } from './api'
-import { Icon } from './calendar/Icon'
+import type { InviteStatus, MyFamily, Person } from './api'
+import { Icon } from './ui/Icon'
 import { LoadError } from './calendar/LoadError'
-import { invitableQuery } from './invite/invites'
+import { inviteStatusesQuery } from './invite/inviteQueries'
 import { useMemberInvite } from './invite/MemberInvite'
 import { useAddMember, useRenameMember } from './members'
 import { explain } from './messages'
@@ -18,7 +18,7 @@ import { PersonName } from './ui/Person'
 export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
-  const invitable = useQuery(invitableQuery(family.id))
+  const inviteStatuses = useQuery(inviteStatusesQuery(family.id))
 
   return (
     <main className="calendar members">
@@ -37,11 +37,11 @@ export function MembersScreen({ family, onBack }: { family: MyFamily; onBack: ()
             key={member.id}
             family={family}
             member={member}
-            invitable={invitable.data?.find(({ memberId }) => memberId === member.id)}
+            inviteStatus={inviteStatuses.data?.find(({ memberId }) => memberId === member.id)}
           />
         ))}
       </ul>
-      <LoadError queries={[invitable]} message="Nie udało się wczytać zaproszeń. Sprawdź internet." />
+      <LoadError queries={[inviteStatuses]} message="Nie udało się wczytać zaproszeń. Sprawdź internet." />
       <section aria-labelledby="new-member">
         <h2 id="new-member">Nowa osoba</h2>
         <p className="soft">Dodaj też kogoś bez telefonu, np. dziecko. Wydarzenia będą mogły go dotyczyć.</p>
@@ -55,12 +55,12 @@ type MemberRowProps = {
   family: MyFamily
   member: Person
   /** Present for somebody without an Account. */
-  invitable: Invitable | undefined
+  inviteStatus: InviteStatus | undefined
 }
 
-function MemberRow({ family, member, invitable }: MemberRowProps) {
+function MemberRow({ family, member, inviteStatus }: MemberRowProps) {
   const rename = useRenameMember(family.id)
-  const invite = useMemberInvite({ familyId: family.id, familyName: family.name, member, invitable })
+  const invite = useMemberInvite({ family, member, inviteStatus })
   const [isEditing, setIsEditing] = useState(false)
   const [name, setName] = useState('')
   const more = useRef<HTMLButtonElement>(null)
